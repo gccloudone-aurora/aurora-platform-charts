@@ -211,7 +211,7 @@ components:
     helm:
       # chart: aws-ebs-csi-driver
       # repository: https://kubernetes-sigs.github.io/aws-ebs-csi-driver
-      targetRevision: 2.47.0
+      targetRevision: 2.68.1
 
     image:
       # registry: public.ecr.aws
@@ -1153,7 +1153,7 @@ components:
     helm:
       # chart: grafana-operator
       # repository: oci://ghcr.io/grafana/helm-charts/grafana-operator
-      targetRevision: 5.25.0
+      targetRevision: 5.26.0
 
     image:
       # registry: ghcr.io
@@ -2389,21 +2389,21 @@ components:
     helm:
       # chart: tetragon
       # repository: https://helm.cilium.io
-      targetRevision: 1.7.1
+      targetRevision: 1.8.0
 
     imagePullSecrets: []
 
     image:
       # registry: quay.io
       repository: cilium/tetragon
-      tag: "v1.6.0"
+      tag: "v1.8.0"
       pullPolicy: IfNotPresent
 
     operator:
       image:
         # registry: quay.io
         repository: cilium/tetragon-operator
-        tag: "v1.6.0"
+        tag: "v1.8.0"
         pullPolicy: IfNotPresent
 
       replicas: 2
