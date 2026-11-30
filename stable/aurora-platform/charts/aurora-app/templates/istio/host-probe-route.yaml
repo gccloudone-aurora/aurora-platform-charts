@@ -1,0 +1,88 @@
+{{- if and .Values.components.istio.enabled .Values.components.istio.cni.hostProbeRoute.enabled }}
+{{- $route := .Values.components.istio.cni.hostProbeRoute }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: "{{ .Values.global.cluster }}-istio-probe-route"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: {{ .Values.global.project }}
+  source:
+    chart: {{ .Values.global.raw.helm.chart }}
+    repoURL: {{ default .Values.global.helm.repository .Values.global.raw.helm.repository }}
+    targetRevision: {{ .Values.global.raw.helm.targetRevision }}
+    helm:
+      releaseName: istio-probe-route
+      values: |
+        # Istio ambient SNATs kubelet probes to 169.254.7.127. With Cilium eBPF host
+        # routing (required by netkit) the probe replies never return through the host
+        # stack, so probes time out (istio/istio#52208, cilium/cilium#36022). A host route
+        # for that address via lo sends the replies back through the host, where Istio's
+        # SNAT is reversed. Runs on every node that runs istio-cni. The route is re-applied
+        # every minute (idempotent) in case the node's network manager or an operator removes
+        # it; a reboot also restarts this pod, which re-adds it. Removing this app does not
+        # delete the route from the nodes.
+        resources:
+          - apiVersion: apps/v1
+            kind: DaemonSet
+            metadata:
+              name: istio-probe-route
+              namespace: istio-system
+              labels:
+                app.kubernetes.io/name: istio-probe-route
+            spec:
+              selector:
+                matchLabels:
+                  app.kubernetes.io/name: istio-probe-route
+              template:
+                metadata:
+                  labels:
+                    app.kubernetes.io/name: istio-probe-route
+                spec:
+                  hostNetwork: true
+                  priorityClassName: {{ .Values.components.istio.cni.priorityClassName }}
+                  {{- with .Values.components.istio.imagePullSecrets }}
+                  imagePullSecrets:
+                    {{- range . }}
+                    - name: {{ . }}
+                    {{- end }}
+                  {{- end }}
+                  nodeSelector: {{ toYaml .Values.components.istio.cni.nodeSelector | nindent 20 }}
+                  tolerations: {{ toYaml .Values.components.istio.cni.tolerations | nindent 20 }}
+                  containers:
+                    - name: route
+                      image: "{{ default (printf "%s/%s:%s" (default "docker.io" .Values.global.container.registry) $route.image.repository $route.image.tag) $route.image.override }}"
+                      command:
+                        - /bin/sh
+                        - -c
+                        - |
+                          while true; do
+                            ip route replace 169.254.7.127/32 dev lo proto static scope link
+                            sleep 60
+                          done
+                      resources:
+                        requests:
+                          cpu: 5m
+                          memory: 8Mi
+                        limits:
+                          cpu: 50m
+                          memory: 32Mi
+                      securityContext:
+                        runAsUser: 0
+                        runAsNonRoot: false
+                        allowPrivilegeEscalation: false
+                        readOnlyRootFilesystem: true
+                        capabilities:
+                          add: [NET_ADMIN]
+                          drop: [ALL]
+                        seccompProfile:
+                          type: RuntimeDefault
+  destination:
+    name: '{{ .Values.global.cluster }}'
+    namespace: istio-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+{{- end }}
