@@ -327,6 +327,18 @@ components:
           effect: NoSchedule
 
       priorityClassName: platform-cluster-critical
+      # DaemonSet that adds a host route for Istio's kubelet-probe SNAT address
+      # (169.254.7.127) so ambient probes work when Cilium uses eBPF host routing (for
+      # example with netkit). Enable per cluster where that applies.
+      # See templates/istio/host-probe-route.yaml.
+      hostProbeRoute:
+        enabled: false
+        image:
+          # Pulled as <global.container.registry>/<repository>:<tag>; set override to a
+          # full image reference (with tag) to use that instead.
+          repository: library/busybox
+          tag: "1.37"
+          override: ""
 
     istioCustomResponses:
       helm:
