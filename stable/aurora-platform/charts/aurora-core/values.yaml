@@ -292,7 +292,7 @@ components:
     helm:
       # chart: aws-load-balancer-controller
       # repository: https://aws.github.io/eks-charts
-      targetRevision: 1.13.4
+      targetRevision: 3.7.0
 
     imagePullSecrets: []
     image:
