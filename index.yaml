@@ -950,6 +950,38 @@ entries:
   aurora-platform:
   - apiVersion: v2
     appVersion: 2.0.0
+    created: "2026-12-03T13:42:22.318350263Z"
+    dependencies:
+    - alias: core
+      condition: core.enabled
+      name: aurora-core
+      repository: ""
+      version: 0.0.1
+    - alias: app
+      condition: app.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-app
+      repository: ""
+      version: 0.0.1
+    - alias: mgmt
+      condition: mgmt.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-mgmt
+      repository: ""
+      version: 0.0.1
+    description: Aurora Platform
+    digest: f1ed26b424e1bb503a03ce4876e89182a40a5315fecc5d1ccee1e6719d3f0605
+    name: aurora-platform
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-platform-0.0.360/aurora-platform-0.0.360.tgz
+    version: 0.0.360
+  - apiVersion: v2
+    appVersion: 2.0.0
     created: "2026-11-30T19:08:14.312437615Z"
     dependencies:
     - alias: core
@@ -12706,6 +12738,20 @@ entries:
     version: 0.0.1
   istio-ingress-gateway:
   - apiVersion: v2
+    created: "2026-12-03T13:42:22.474837016Z"
+    dependencies:
+    - condition: gateway.enabled
+      name: gateway
+      repository: https://blob.istio.io/istio-release/charts
+      version: 1.29.1
+    description: This chart deploys an opinionated Istio Ingress Gateway.
+    digest: 7e1b3c0341b286fcbe424fa9ce753ba4d7883668ddbc782f67ea7702df38f802
+    name: istio-ingress-gateway
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/istio-ingress-gateway-0.0.11/istio-ingress-gateway-0.0.11.tgz
+    version: 0.0.11
+  - apiVersion: v2
     created: "2026-10-13T16:17:53.695502714Z"
     dependencies:
     - condition: gateway.enabled
@@ -12853,4 +12899,4 @@ entries:
     urls:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/raw-0.0.1/raw-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-03T02:12:21.342858253Z"
+generated: "2026-12-03T13:42:22.476284414Z"
