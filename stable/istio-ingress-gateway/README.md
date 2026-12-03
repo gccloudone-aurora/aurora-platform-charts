@@ -1,6 +1,6 @@
 # istio-ingress-gateway
 
-![Version: 0.0.10](https://img.shields.io/badge/Version-0.0.10-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.0.11](https://img.shields.io/badge/Version-0.0.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 This chart deploys an opinionated Istio Ingress Gateway.
 
@@ -43,6 +43,7 @@ This chart deploys an opinionated Istio Ingress Gateway.
 | gateway.service.ports[2].protocol                                                            | string | `"TCP"`                         |             |
 | gateway.service.ports[2].targetPort                                                          | int    | `443`                           |             |
 | gateway.service.type                                                                         | string | `"LoadBalancer"`                |             |
+| https.certificate.create                                                                     | bool   | `true`                          |             |
 | https.certificate.dnsNames                                                                   | list   | `[]`                            |             |
 | https.certificate.issuerRef.kind                                                             | string | `nil`                           |             |
 | https.certificate.issuerRef.name                                                             | string | `nil`                           |             |

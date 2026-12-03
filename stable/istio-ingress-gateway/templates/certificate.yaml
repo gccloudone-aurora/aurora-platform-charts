@@ -1,4 +1,4 @@
-{{- if .Values.https.enabled }}
+{{- if and .Values.https.enabled .Values.https.certificate.create }}
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
