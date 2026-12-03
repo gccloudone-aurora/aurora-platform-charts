@@ -121,6 +121,7 @@ argocdInstance:
       #   cpu: ""
       #   memory: ""
     serviceAccountAnnotations: {}
+    mountSAToken: false
     labels: {}
 
   server:
