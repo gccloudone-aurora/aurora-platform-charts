@@ -3,6 +3,16 @@ entries:
   argocd-instance:
   - apiVersion: v2
     appVersion: v3.1.9
+    created: "2026-12-03T02:12:21.342123911Z"
+    description: A Helm chart that configures Argo CD.
+    digest: 174e484312f8b4bc6c8037e22125d9b3f3e04de5b06f01b0daabfe57b581ee7f
+    name: argocd-instance
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/argocd-instance-0.28.0/argocd-instance-0.28.0.tgz
+    version: 0.28.0
+  - apiVersion: v2
+    appVersion: v3.1.9
     created: "2026-10-14T15:29:50.950679573Z"
     description: A Helm chart that configures Argo CD.
     digest: 2351c4b2199598696428ffda447d9917c16bff969c00e61ba7db67ca6b913f93
@@ -12843,4 +12853,4 @@ entries:
     urls:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/raw-0.0.1/raw-0.0.1.tgz
     version: 0.0.1
-generated: "2026-11-30T19:08:14.313359624Z"
+generated: "2026-12-03T02:12:21.342858253Z"
