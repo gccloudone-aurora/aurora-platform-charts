@@ -123,6 +123,8 @@ spec:
 
               # Configures a cert-manager Certificate for automated certificate generation.
               certificate:
+                # Set components.istio.gateway.certificate.create to false to supply wildcard-tls yourself.
+                create: {{ .Values.components.istio.gateway.certificate.create }}
                 # Defines the name of the secret that will contain the certificates.
                 secretName: wildcard-tls
                 # Defines list of DNS names for the certificate.
