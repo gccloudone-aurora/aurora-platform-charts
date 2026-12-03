@@ -286,6 +286,9 @@ components:
   istio:
     enabled: true
 
+    prometheus:
+      enabled: true
+
     imagePullSecrets: []
 
     base:
