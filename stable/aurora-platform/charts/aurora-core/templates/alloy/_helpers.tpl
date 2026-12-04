@@ -45,7 +45,7 @@ loki.source.kubernetes_events "cluster_events" {
 
 loki.write "central" {
     endpoint {
-        url = {{ required "components.alloy.config.loki.write.url is required" .Values.components.alloy.config.loki.write.url | quote }}
+        url = {{ include "alloy.lokiWriteUrl" . | quote }}
 
         basic_auth {
             username = {{ required "components.alloy.config.loki.write.username is required" .Values.components.alloy.config.loki.write.username | quote }}
