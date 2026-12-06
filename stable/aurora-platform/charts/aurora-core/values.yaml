@@ -490,6 +490,8 @@ components:
       annotations: {}
 
     issuers:
+      # Let's Encrypt ClusterIssuers (DNS-01; azure, gcp, aws). Set to false to skip them.
+      enabled: true
       # email: ''
       # caBundle: ""
 
@@ -505,7 +507,7 @@ components:
   ### CIDR Allocator ###
   ######################
   cidrAllocator:
-    enabled: true
+    enabled: false
 
     helm:
       # chart: cidr-allocator
@@ -1192,7 +1194,7 @@ components:
   ### Falco ###
   #############
   falco:
-    enabled: true
+    enabled: false
 
     helm:
       # chart: falco
