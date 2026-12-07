@@ -1190,6 +1190,13 @@ components:
                 app.kubernetes.io/instance: grafana-operator
     allowedGroups: ""
 
+    # Sign-in with Entra ID (Azure AD): on azure, or elsewhere when clientId and clientPassword
+    # are set. enabled: false keeps them configured but uses the admin login only.
+    azure:
+      enabled: true
+      # clientId: ""
+      # clientPassword: ""
+
   #############
   ### Falco ###
   #############
