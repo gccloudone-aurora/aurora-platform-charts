@@ -2,6 +2,16 @@ apiVersion: v1
 entries:
   argocd-instance:
   - apiVersion: v2
+    appVersion: v3.3.19
+    created: "2026-12-07T19:40:20.373967277Z"
+    description: A Helm chart that configures Argo CD.
+    digest: dbbbeadd114d1cea71ffc88f8223c16d5528980472de91ede723c6ee768c9f03
+    name: argocd-instance
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/argocd-instance-0.29.0/argocd-instance-0.29.0.tgz
+    version: 0.29.0
+  - apiVersion: v2
     appVersion: v3.1.9
     created: "2026-12-03T02:12:21.342123911Z"
     description: A Helm chart that configures Argo CD.
@@ -523,6 +533,16 @@ entries:
     version: 0.0.1
   argocd-operator:
   - apiVersion: v2
+    appVersion: 0.18.0
+    created: "2026-12-07T19:40:20.712401196Z"
+    description: A Helm chart that deploys ArgoCD Operator.
+    digest: 3fc6cc2780df2bbfc4c068dd8c19794d8c1196c4c6e52fe2e8e11e31f47b07fe
+    name: argocd-operator
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/argocd-operator-0.0.14/argocd-operator-0.0.14.tgz
+    version: 0.0.14
+  - apiVersion: v2
     appVersion: 0.14.0
     created: "2026-05-10T01:24:01.895712905Z"
     description: A Helm chart that deploys ArgoCD Operator.
@@ -948,6 +968,38 @@ entries:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-namespace-0.0.1/aurora-namespace-0.0.1.tgz
     version: 0.0.1
   aurora-platform:
+  - apiVersion: v2
+    appVersion: 2.0.0
+    created: "2026-12-07T19:40:21.021657173Z"
+    dependencies:
+    - alias: core
+      condition: core.enabled
+      name: aurora-core
+      repository: ""
+      version: 0.0.1
+    - alias: app
+      condition: app.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-app
+      repository: ""
+      version: 0.0.1
+    - alias: mgmt
+      condition: mgmt.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-mgmt
+      repository: ""
+      version: 0.0.1
+    description: Aurora Platform
+    digest: 19bf051de71a9e1b974c1cc4e932c02a12ac93dae572b8e7fb11290ab3b6d6ec
+    name: aurora-platform
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-platform-0.0.366/aurora-platform-0.0.366.tgz
+    version: 0.0.366
   - apiVersion: v2
     appVersion: 2.0.0
     created: "2026-12-07T00:25:18.4273782Z"
@@ -13059,4 +13111,4 @@ entries:
     urls:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/raw-0.0.1/raw-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-07T00:25:18.428232543Z"
+generated: "2026-12-07T19:40:21.023100262Z"
