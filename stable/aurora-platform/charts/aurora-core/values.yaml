@@ -2705,10 +2705,13 @@ components:
       # accessKeyId:           # e.g. from `openstack ec2 credentials create`
       # secretAccessKey:
 
-    # File system backup of pod volumes (node agent + Kopia), for clusters without a Velero
-    # volume snapshotter such as OpenStack. Adds a daily schedule that copies every pod volume's
-    # files to the backup storage location. The namespace becomes PSA privileged, because the
-    # node agent mounts /var/lib/kubelet/pods from the host.
+    # File system backup of pod volumes (node agent + Kopia). Velero 1.17+ can no longer create
+    # Restic backups (it only restores them until 1.19), so Kopia is the uploader.
+    # Without volumeSnapshot.csi, adds a daily schedule that copies every pod volume's files to
+    # the backup storage location. With volumeSnapshot.csi, only volumes annotated
+    # backup.velero.io/backup-volumes use file system backup; the rest are snapshotted.
+    # The namespace becomes PSA privileged whenever the node agent runs, because it mounts
+    # /var/lib/kubelet/pods from the host.
     fsBackup:
       enabled: false
       schedule: "0 3 * * *"
@@ -2727,8 +2730,24 @@ components:
         tolerations:
           - operator: Exists
 
-    volumeSnapshot: {}
+    volumeSnapshot:
+      ## azure
       # resourceGroupName:
+      # CSI volume snapshots through Velero's built-in CSI support (EnableCSI), e.g. Cinder CSI
+      # on OpenStack. Creates a VolumeSnapshotClass labelled for Velero and a daily schedule that
+      # snapshots every CSI volume. Needs the snapshot CRDs and snapshot-controller (RKE2 ships both).
+      csi:
+        enabled: false
+        driver: cinder.csi.openstack.org
+        # Cinder VolumeSnapshotClass parameters. force-create allows snapshots of attached
+        # (in-use) volumes. type: backup stores Cinder backups instead of snapshots.
+        parameters:
+          force-create: "true"
+        # Copy snapshot data to the backup storage location (data mover, Kopia), so backups don't
+        # depend on the Cinder backend that holds the volumes. Runs the node agent.
+        moveData: true
+        schedule: "0 3 * * *"
+        ttl: 720h0m0s
 
     plugins:
       azure:

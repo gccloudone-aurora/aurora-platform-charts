@@ -58,8 +58,8 @@ spec:
           # istioMode: "ambient"
 
           # Refer to https://kubernetes.io/docs/concepts/security/pod-security-admission/
-          {{- if .Values.components.velero.fsBackup.enabled }}
-          # The file system backup node agent mounts the kubelet's pod volumes from the host.
+          {{- if eq (include "velero.nodeAgent.enabled" .) "true" }}
+          # The node agent (file system backup, data mover) mounts the kubelet's pod volumes from the host.
           podSecurityAdmission:
             enforce:
               level: privileged

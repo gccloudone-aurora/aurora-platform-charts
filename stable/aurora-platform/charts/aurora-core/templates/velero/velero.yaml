@@ -1,6 +1,8 @@
 {{ if .Values.components.velero.enabled -}}
 {{- $snapshots := ne .Values.global.provider "openstack" }}
 {{- $fsBackup := .Values.components.velero.fsBackup }}
+{{- $csi := (.Values.components.velero.volumeSnapshot | default dict).csi | default dict }}
+{{- $nodeAgent := eq (include "velero.nodeAgent.enabled" .) "true" }}
 
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -117,10 +119,16 @@ spec:
                 provider: {{ .Values.global.provider }}
                 config: {{ include "velero.volumeSnapshotLocation.config" . | nindent 18 }}
               {{- end }}
-            # OpenStack has no Velero volume snapshotter; PVC data uses file system backup instead.
+              {{- if $csi.enabled }}
+              # CSI snapshots (e.g. Cinder CSI) through the VolumeSnapshotClass labelled
+              # velero.io/csi-volumesnapshot-class.
+              features: EnableCSI
+              {{- end }}
+            # OpenStack has no Velero volume snapshotter plugin (VolumeSnapshotLocation); it uses
+            # CSI snapshots (volumeSnapshot.csi) or file system backup instead.
             snapshotsEnabled: {{ $snapshots }}
-            deployNodeAgent: {{ $fsBackup.enabled }}
-            {{- if $fsBackup.enabled }}
+            deployNodeAgent: {{ $nodeAgent }}
+            {{- if $nodeAgent }}
             nodeAgent:
               priorityClassName: {{ .Values.components.velero.priorityClassName }}
               resources: {{ toYaml $fsBackup.nodeAgent.resources | nindent 16 }}
@@ -162,7 +170,22 @@ spec:
                   - {{ .Values.global.cluster }}
                   {{- end }}
                   ttl: 720h0m0s
-              {{- if $fsBackup.enabled }}
+              {{- if $csi.enabled }}
+              # Snapshots every CSI volume; with moveData the data mover copies the snapshot
+              # to the backup storage location (Kopia). Volumes annotated
+              # backup.velero.io/backup-volumes use file system backup instead.
+              daily-volumes:
+                schedule: {{ $csi.schedule | quote }}
+                template:
+                  includeClusterResources: true
+                  includedNamespaces:
+                  - '*'
+                  snapshotVolumes: true
+                  snapshotMoveData: {{ $csi.moveData }}
+                  defaultVolumesToFsBackup: false
+                  storageLocation: {{ .Values.global.cluster }}
+                  ttl: {{ $csi.ttl }}
+              {{- else if $fsBackup.enabled }}
               # Copies every pod volume's files to the backup storage location (Kopia).
               daily-volumes:
                 schedule: {{ $fsBackup.schedule | quote }}

@@ -48,6 +48,22 @@ aws
 {{- end -}}
 {{- end }}
 
+{{/*
+"true" when Velero takes CSI volume snapshots, else empty.
+*/}}
+{{- define "velero.csi.enabled" -}}
+{{- $csi := (.Values.components.velero.volumeSnapshot | default dict).csi | default dict -}}
+{{- if $csi.enabled }}true{{ end -}}
+{{- end }}
+
+{{/*
+"true" when the node agent runs: file system backup, or CSI snapshots with data movement. Else empty.
+*/}}
+{{- define "velero.nodeAgent.enabled" -}}
+{{- $csi := (.Values.components.velero.volumeSnapshot | default dict).csi | default dict -}}
+{{- if or .Values.components.velero.fsBackup.enabled (and $csi.enabled $csi.moveData) }}true{{ end -}}
+{{- end }}
+
 {{- define "velero.plugin.image" -}}
   {{- $provider := include "velero.provider" . -}}
   {{- $plugin := index .Values.components.velero.plugins $provider | default dict -}}
