@@ -1730,6 +1730,13 @@ components:
 
     priorityClassName: platform-cluster-critical
 
+    # Entra ID (Azure AD) client for the auth-azuread-oauth-secret Secret in prometheus-system
+    # (azure provider only). enabled: false skips it.
+    azure:
+      enabled: true
+      # clientId: ""
+      # clientPassword: ""
+
     operator:
       image:
         # registry: quay.io
