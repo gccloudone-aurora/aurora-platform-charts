@@ -1,6 +1,6 @@
 # argocd-instance
 
-![Version: 0.28.0](https://img.shields.io/badge/Version-0.28.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.1.9](https://img.shields.io/badge/AppVersion-v3.1.9-informational?style=flat-square)
+![Version: 0.29.0](https://img.shields.io/badge/Version-0.29.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.3.19](https://img.shields.io/badge/AppVersion-v3.3.19-informational?style=flat-square)
 
 A Helm chart that configures Argo CD.
 
@@ -40,7 +40,7 @@ A Helm chart that configures Argo CD.
 | argocdInstance.gateway.ipName | string | `""` |  |
 | argocdInstance.globalProjects | list | `[]` |  |
 | argocdInstance.image.name | string | `"argoproj/argocd"` |  |
-| argocdInstance.image.version | string | `"v3.1.16"` |  |
+| argocdInstance.image.version | string | `"v3.3.19"` |  |
 | argocdInstance.imageRegistry.host | string | `"quay.io"` |  |
 | argocdInstance.imageRegistry.repository | string | `""` |  |
 | argocdInstance.ingressDomain | string | `""` |  |
@@ -53,7 +53,7 @@ A Helm chart that configures Argo CD.
 | argocdInstance.oidcAuthSP.clientSecret | string | `""` |  |
 | argocdInstance.oidcAuthSP.tenantID | string | `""` |  |
 | argocdInstance.redis.image.name | string | `"redis"` |  |
-| argocdInstance.redis.image.version | string | `"6.2.6"` |  |
+| argocdInstance.redis.image.version | string | `"8.2.3-alpine"` |  |
 | argocdInstance.redis.imageRegistry.host | string | `"docker.io"` |  |
 | argocdInstance.redis.imageRegistry.repository | string | `""` |  |
 | argocdInstance.redis.resources | object | `{}` |  |

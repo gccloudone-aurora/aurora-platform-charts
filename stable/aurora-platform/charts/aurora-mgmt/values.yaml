@@ -81,7 +81,7 @@ components:
     helm:
       # chart: argocd-operator
       # repository: https://gccloudone-aurora.github.io/aurora-platform-charts
-      targetRevision: 0.0.13
+      targetRevision: 0.0.14
     containerSecurityContext:
       allowPrivilegeEscalation: false
       capabilities:
@@ -94,7 +94,7 @@ components:
     image:
       # registry: quay.io
       repository: argoprojlabs/argocd-operator
-      tag: "v0.16.0"
+      tag: "v0.18.0"
       # pullPolicy: IfNotPresent
 
     priorityClassName: platform-cluster-medium
@@ -129,7 +129,7 @@ components:
       helm:
         # chart: argocd-instance
         # repository: https://gccloudone-aurora.github.io/aurora-platform-charts
-        targetRevision: 0.27.0
+        targetRevision: 0.29.0
 
       # disableAdmin: true
       # ingressDomain: ""
@@ -218,7 +218,7 @@ components:
           repository: ssc-spc.gc.ca
         image:
           name: redis
-          version: 6.2.24
+          version: 8.2.3-alpine
         resources: {}
           # limits:
           #   cpu: ""
@@ -245,7 +245,7 @@ components:
       helm:
         # chart: argocd-instance
         # repository: https://gccloudone-aurora.github.io/aurora-platform-charts
-        targetRevision: 0.27.0
+        targetRevision: 0.29.0
 
       # disableAdmin: true
       # ingressDomain: ""
@@ -335,7 +335,7 @@ components:
           repository: ssc-spc.gc.ca
         image:
           name: redis
-          version: 6.2.24
+          version: 8.2.3-alpine
         resources: {}
           # limits:
           #   cpu: ""
