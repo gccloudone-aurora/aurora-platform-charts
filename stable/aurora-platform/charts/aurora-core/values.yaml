@@ -2705,31 +2705,6 @@ components:
       # accessKeyId:           # e.g. from `openstack ec2 credentials create`
       # secretAccessKey:
 
-    # File system backup of pod volumes (node agent + Kopia). Velero 1.17+ can no longer create
-    # Restic backups (it only restores them until 1.19), so Kopia is the uploader.
-    # Without volumeSnapshot.csi, adds a daily schedule that copies every pod volume's files to
-    # the backup storage location. With volumeSnapshot.csi, only volumes annotated
-    # backup.velero.io/backup-volumes use file system backup; the rest are snapshotted.
-    # The namespace becomes PSA privileged whenever the node agent runs, because it mounts
-    # /var/lib/kubelet/pods from the host.
-    fsBackup:
-      enabled: false
-      schedule: "0 3 * * *"
-      ttl: 720h0m0s
-      nodeAgent:
-        resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
-          limits:
-            cpu: '1'
-            memory: 1Gi
-        nodeSelector:
-          kubernetes.io/os: linux
-        # Run on every node that can host pods with volumes.
-        tolerations:
-          - operator: Exists
-
     volumeSnapshot:
       ## azure
       # resourceGroupName:
@@ -2744,8 +2719,23 @@ components:
         parameters:
           force-create: "true"
         # Copy snapshot data to the backup storage location (data mover, Kopia), so backups don't
-        # depend on the Cinder backend that holds the volumes. Runs the node agent.
+        # depend on the Cinder backend that holds the volumes. Runs the node agent, which makes
+        # the namespace PSA privileged (it mounts /var/lib/kubelet/pods from the host).
+        # Kopia is Velero's only uploader: 1.17 stopped creating Restic backups and 1.19 removed Restic.
         moveData: true
+        nodeAgent:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: '1'
+              memory: 1Gi
+          nodeSelector:
+            kubernetes.io/os: linux
+          # Run on every node that can host pods with volumes.
+          tolerations:
+            - operator: Exists
         schedule: "0 3 * * *"
         ttl: 720h0m0s
 

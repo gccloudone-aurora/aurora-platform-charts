@@ -59,7 +59,7 @@ spec:
 
           # Refer to https://kubernetes.io/docs/concepts/security/pod-security-admission/
           {{- if eq (include "velero.nodeAgent.enabled" .) "true" }}
-          # The node agent (file system backup, data mover) mounts the kubelet's pod volumes from the host.
+          # The node agent (data mover) mounts the kubelet's pod volumes from the host.
           podSecurityAdmission:
             enforce:
               level: privileged
