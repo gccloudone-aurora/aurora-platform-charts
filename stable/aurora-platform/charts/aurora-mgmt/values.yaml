@@ -218,7 +218,7 @@ components:
           repository: ssc-spc.gc.ca
         image:
           name: redis
-          version: 8.2.3
+          version: 8.10.4
         resources: {}
           # limits:
           #   cpu: ""
@@ -335,7 +335,7 @@ components:
           repository: ssc-spc.gc.ca
         image:
           name: redis
-          version: 8.2.3
+          version: 8.10.4
         resources: {}
           # limits:
           #   cpu: ""
