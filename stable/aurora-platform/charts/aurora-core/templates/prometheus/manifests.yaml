@@ -19,7 +19,7 @@ spec:
         - name: HELM_VALUES
           value: |
             resources:
-              {{- if eq .Values.global.provider "azure" }}
+              {{- if and (eq .Values.global.provider "azure") (dig "enabled" true (default (dict) .Values.components.prometheus.azure)) }}
               - apiVersion: v1
                 kind: Secret
                 metadata:

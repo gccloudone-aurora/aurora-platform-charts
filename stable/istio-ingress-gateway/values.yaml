@@ -52,6 +52,9 @@ https:
     value: max-age=31536000
   # Configures a cert-manager Certificate for automated certificate generation.
   certificate:
+    # Creates the cert-manager Certificate. Set to false to supply the secret yourself
+    # (for example a certificate issued by hand), with no cert-manager on the cluster.
+    create: true
     # Defines the name of the secret that will contain the certificates.
     # Will automatically be generated if left blank.
     secretName:

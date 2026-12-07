@@ -20,6 +20,28 @@ spec:
       releaseName: istio-netpol
       values: |
         resources:
+          {{- if eq .Values.global.provider "openstack" }}
+          # Istio SNATs kubelet probes into ambient pods to 169.254.7.127, which Cilium does
+          # not treat as host traffic, so default-deny ingress would block them. Allow-only.
+          # https://istio.io/latest/docs/ambient/install/platform-prerequisites/#cilium
+          - apiVersion: cilium.io/v2
+            kind: CiliumClusterwideNetworkPolicy
+            metadata:
+              name: allow-ambient-hostprobes
+            spec:
+              description: "Allows SNAT-ed kubelet health check probes into ambient pods"
+              enableDefaultDeny:
+                egress: false
+                ingress: false
+              endpointSelector:
+                matchExpressions:
+                  - key: "k8s:io.cilium.k8s.namespace.labels.istio.io/dataplane-mode"
+                    operator: In
+                    values: ["ambient"]
+              ingress:
+                - fromCIDR:
+                    - "169.254.7.127/32"
+          {{- end }}
           - apiVersion: cilium.io/v2
             kind: CiliumClusterwideNetworkPolicy
             metadata:

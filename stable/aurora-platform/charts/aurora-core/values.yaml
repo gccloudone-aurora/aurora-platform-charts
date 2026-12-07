@@ -29,7 +29,7 @@ global:
       targetRevision:
       repository:
 
-  # azure or aws or gcp
+  # azure, aws, gcp or openstack
   provider: azure
 
   # Cluster name for the Application targets.
@@ -115,7 +115,7 @@ components:
     helm:
       # chart: alloy
       # repository: https://grafana.github.io/helm-charts
-      targetRevision: 1.11.0
+      targetRevision: 1.16.0
 
     imagePullSecrets: []
       # - name: aurora-image-pull-secret
@@ -211,7 +211,7 @@ components:
     helm:
       # chart: aws-ebs-csi-driver
       # repository: https://kubernetes-sigs.github.io/aws-ebs-csi-driver
-      targetRevision: 2.47.0
+      targetRevision: 2.68.1
 
     image:
       # registry: public.ecr.aws
@@ -332,7 +332,7 @@ components:
     helm:
       # chart: cert-manager
       # repository: https://charts.jetstack.io
-      targetRevision: v1.21.2
+      targetRevision: v1.21.3
 
     imagePullSecrets: []
     image:
@@ -490,6 +490,8 @@ components:
       annotations: {}
 
     issuers:
+      # Let's Encrypt ClusterIssuers (DNS-01; azure, gcp, aws). Set to false to skip them.
+      enabled: true
       # email: ''
       # caBundle: ""
 
@@ -505,7 +507,7 @@ components:
   ### CIDR Allocator ###
   ######################
   cidrAllocator:
-    enabled: true
+    enabled: false
 
     helm:
       # chart: cidr-allocator
@@ -1153,7 +1155,7 @@ components:
     helm:
       # chart: grafana-operator
       # repository: oci://ghcr.io/grafana/helm-charts/grafana-operator
-      targetRevision: 5.25.0
+      targetRevision: 5.26.0
 
     image:
       # registry: ghcr.io
@@ -1188,11 +1190,18 @@ components:
                 app.kubernetes.io/instance: grafana-operator
     allowedGroups: ""
 
+    # Sign-in with Entra ID (Azure AD): on azure, or elsewhere when clientId and clientPassword
+    # are set. enabled: false keeps them configured but uses the admin login only.
+    azure:
+      enabled: true
+      # clientId: ""
+      # clientPassword: ""
+
   #############
   ### Falco ###
   #############
   falco:
-    enabled: true
+    enabled: false
 
     helm:
       # chart: falco
@@ -1278,7 +1287,7 @@ components:
     helm:
       # chart: keda
       # repository: https://kedacore.github.io/charts
-      targetRevision: 2.21.0
+      targetRevision: 2.21.1
 
     # Prometheus metrics / ServiceMonitor for the operator, metrics server and webhooks.
     prometheus:
@@ -1400,7 +1409,7 @@ components:
     helm:
       # chart: kubecost
       # repository: https://kubecost.github.io/kubecost/
-      targetRevision: 3.3.1
+      targetRevision: 3.3.2
 
     kubecostProductConfigs:
       clusterProfile: production
@@ -1714,12 +1723,19 @@ components:
     helm:
       # chart: kube-prometheus-stack
       # repository: https://prometheus-community.github.io/helm-charts
-      targetRevision: 91.3.0
+      targetRevision: 94.2.0
 
     imageRegistry: ""
     imagePullSecrets: []
 
     priorityClassName: platform-cluster-critical
+
+    # Entra ID (Azure AD) client for the auth-azuread-oauth-secret Secret in prometheus-system
+    # (azure provider only). enabled: false skips it.
+    azure:
+      enabled: true
+      # clientId: ""
+      # clientPassword: ""
 
     operator:
       image:
@@ -1755,7 +1771,8 @@ components:
         image:
           # registry: quay.io
           repository: ssc-spc.gc.ca/prometheus-config-reloader
-          tag: "v0.94.0"
+          # Keep in step with the prometheus-operator version (appVersion of kube-prometheus-stack).
+          tag: "v0.95.2"
           # pullPolicy: IfNotPresent
 
         resources: {}
@@ -2094,7 +2111,7 @@ components:
       helm:
         # chart: prometheus-blackbox-exporter
         # repository: https://prometheus-community.github.io/helm-charts
-        targetRevision: 11.8.0
+        targetRevision: 12.0.0
       image:
         #registry: ""
         repository: prometheus/blackbox-exporter
@@ -2161,7 +2178,7 @@ components:
     helm:
       # chart: secrets-store-csi-driver
       # repository: https://kubernetes-sigs.github.io/secrets-store-csi-driver/charts
-      targetRevision: 1.6.0
+      targetRevision: 1.6.2
 
     images:
       driver:
@@ -2210,7 +2227,7 @@ components:
     helm:
       # chart: trivy-operator
       # repository: https://aquasecurity.github.io/helm-charts
-      targetRevision: 0.36.0
+      targetRevision: 0.38.1
 
     # This enables Trivy to use the global secret distributed by Aurora Controller for scanning
     useAuroraImagePullSecret: false
@@ -2219,7 +2236,7 @@ components:
     image:
       # registry: docker.io
       repository: ssc-spc.gc.ca/trivy-operator
-      tag: "0.34.0-dev"
+      tag: "0.36.1-dev"
       pullPolicy: IfNotPresent
 
     # This enables creating the secret for pulling the image
@@ -2347,7 +2364,7 @@ components:
     server:
       image:
         repository: ssc-spc.gc.ca/trivy
-        tag: "0.74.0-dev"
+        tag: "0.76.2-dev"
       dbRegistry: "docker.io"
       javaDbRegistry: "docker.io"
       podSecurityContext:
@@ -2388,21 +2405,21 @@ components:
     helm:
       # chart: tetragon
       # repository: https://helm.cilium.io
-      targetRevision: 1.7.1
+      targetRevision: 1.8.0
 
     imagePullSecrets: []
 
     image:
       # registry: quay.io
       repository: cilium/tetragon
-      tag: "v1.6.0"
+      tag: "v1.8.0"
       pullPolicy: IfNotPresent
 
     operator:
       image:
         # registry: quay.io
         repository: cilium/tetragon-operator
-        tag: "v1.6.0"
+        tag: "v1.8.0"
         pullPolicy: IfNotPresent
 
       replicas: 2
@@ -2457,7 +2474,7 @@ components:
     helm:
       # chart: trust-manager
       # repository: https://charts.jetstack.io
-      targetRevision: v0.23.0
+      targetRevision: v0.26.0
 
     imagePullSecrets: []
     image:
@@ -2583,7 +2600,7 @@ components:
     helm:
       # chart: velero
       # repository: https://vmware-tanzu.github.io/helm-charts
-      targetRevision: 12.2.1
+      targetRevision: 12.2.5
 
     imagePullSecrets: []
     image:
