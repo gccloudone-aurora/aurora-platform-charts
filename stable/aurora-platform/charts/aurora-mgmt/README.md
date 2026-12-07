@@ -15,7 +15,7 @@ Aurora Platform - Management Components
 | components.argoFoundation.argocdInstance.controller.resources | object | `{}` |  |
 | components.argoFoundation.argocdInstance.dex.google | object | `{}` |  |
 | components.argoFoundation.argocdInstance.gateway.enabled | bool | `false` |  |
-| components.argoFoundation.argocdInstance.helm.targetRevision | string | `"0.19.0"` |  |
+| components.argoFoundation.argocdInstance.helm.targetRevision | string | `"0.29.0"` |  |
 | components.argoFoundation.argocdInstance.metrics.serviceMonitor.enabled | bool | `true` |  |
 | components.argoFoundation.argocdInstance.metrics.serviceMonitor.interval | string | `"30s"` |  |
 | components.argoFoundation.argocdInstance.netpol | object | `{}` |  |
@@ -47,9 +47,9 @@ Aurora Platform - Management Components
 | components.argoOperator.containerSecurityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | components.argoOperator.containerSecurityContext.runAsNonRoot | bool | `true` |  |
 | components.argoOperator.containerSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
-| components.argoOperator.helm.targetRevision | string | `"0.0.13"` |  |
+| components.argoOperator.helm.targetRevision | string | `"0.0.14"` |  |
 | components.argoOperator.image.repository | string | `"argoprojlabs/argocd-operator"` |  |
-| components.argoOperator.image.tag | string | `"v0.16.0"` |  |
+| components.argoOperator.image.tag | string | `"v0.18.0"` |  |
 | components.argoOperator.imagePullSecrets | list | `[]` |  |
 | components.argoOperator.nodeSelector."kubernetes.io/os" | string | `"linux"` |  |
 | components.argoOperator.nodeSelector."node.ssc-spc.gc.ca/purpose" | string | `"system"` |  |
@@ -63,7 +63,7 @@ Aurora Platform - Management Components
 | components.argoSolution.argocdInstance.applicationSet.sourceNamespaces[0] | string | `"/^gitops-((?!-system$).)*$/"` |  |
 | components.argoSolution.argocdInstance.argocdVaultPlugin.env | object | `{}` |  |
 | components.argoSolution.argocdInstance.controller.resources | object | `{}` |  |
-| components.argoSolution.argocdInstance.helm.targetRevision | string | `"0.19.0"` |  |
+| components.argoSolution.argocdInstance.helm.targetRevision | string | `"0.29.0"` |  |
 | components.argoSolution.argocdInstance.metrics.serviceMonitor.enabled | bool | `true` |  |
 | components.argoSolution.argocdInstance.metrics.serviceMonitor.interval | string | `"30s"` |  |
 | components.argoSolution.argocdInstance.netpol | object | `{}` |  |
