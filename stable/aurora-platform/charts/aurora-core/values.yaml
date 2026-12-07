@@ -2693,9 +2693,39 @@ components:
 
     backupStorage: {}
       # bucket:
+      # caCert: ""  # Optional base64 CA bundle for the object store's TLS certificate.
+      ## azure
       # resourceGroupName:
       # storageAccountName:
       # subscriptionId:
+      ## openstack (S3-compatible object store, e.g. Ceph RGW, through the AWS plugin)
+      # s3Url: https://<object-store>
+      # region: default
+      # checksumAlgorithm: ""  # Empty turns off the AWS SDK's CRC32 upload checksum.
+      # accessKeyId:           # e.g. from `openstack ec2 credentials create`
+      # secretAccessKey:
+
+    # File system backup of pod volumes (node agent + Kopia), for clusters without a Velero
+    # volume snapshotter such as OpenStack. Adds a daily schedule that copies every pod volume's
+    # files to the backup storage location. The namespace becomes PSA privileged, because the
+    # node agent mounts /var/lib/kubelet/pods from the host.
+    fsBackup:
+      enabled: false
+      schedule: "0 3 * * *"
+      ttl: 720h0m0s
+      nodeAgent:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        nodeSelector:
+          kubernetes.io/os: linux
+        # Run on every node that can host pods with volumes.
+        tolerations:
+          - operator: Exists
 
     volumeSnapshot: {}
       # resourceGroupName:

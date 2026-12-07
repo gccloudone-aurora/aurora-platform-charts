@@ -1,4 +1,6 @@
 {{ if .Values.components.velero.enabled -}}
+{{- $snapshots := ne .Values.global.provider "openstack" }}
+{{- $fsBackup := .Values.components.velero.fsBackup }}
 
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -48,7 +50,7 @@ spec:
                 type: RuntimeDefault
 
             initContainers:
-              - name: velero-plugin-for-{{ .Values.global.provider }}
+              - name: velero-plugin-for-{{ include "velero.provider" . }}
                 image: {{ include "velero.plugin.image" . }}
                 imagePullPolicy: IfNotPresent
                 securityContext:
@@ -102,14 +104,29 @@ spec:
             configuration:
               backupStorageLocation:
               - name: {{ .Values.global.cluster }}
-                provider: {{ .Values.global.provider }}
+                provider: {{ include "velero.provider" . }}
                 default: true
                 bucket: {{ required "velero.backupStorage.bucket is required" .Values.components.velero.backupStorage.bucket | quote }}
+                {{- with .Values.components.velero.backupStorage.caCert }}
+                caCert: {{ . | quote }}
+                {{- end }}
                 config: {{ include "velero.backupStorageLocation.config" . | nindent  18 }}
+              {{- if $snapshots }}
               volumeSnapshotLocation:
               - name: {{ .Values.global.cluster }}
                 provider: {{ .Values.global.provider }}
                 config: {{ include "velero.volumeSnapshotLocation.config" . | nindent 18 }}
+              {{- end }}
+            # OpenStack has no Velero volume snapshotter; PVC data uses file system backup instead.
+            snapshotsEnabled: {{ $snapshots }}
+            deployNodeAgent: {{ $fsBackup.enabled }}
+            {{- if $fsBackup.enabled }}
+            nodeAgent:
+              priorityClassName: {{ .Values.components.velero.priorityClassName }}
+              resources: {{ toYaml $fsBackup.nodeAgent.resources | nindent 16 }}
+              nodeSelector: {{ toYaml $fsBackup.nodeAgent.nodeSelector | nindent 16 }}
+              tolerations: {{ toYaml $fsBackup.nodeAgent.tolerations | nindent 16 }}
+            {{- end }}
             {{- if eq .Values.global.provider "gcp" }}
             credentials:
               useSecret: false
@@ -123,6 +140,11 @@ spec:
                   AZURE_TENANT_ID: {{ .Values.global.tenantId }}
                   AZURE_SUBSCRIPTION_ID: {{ .Values.global.subscriptionId }}
                   AZURE_RESOURCE_GROUP: {{ printf "%s-aks-managed-rg" .Values.global.cluster }}
+                {{- else if eq .Values.global.provider "openstack" }}
+                cloud: |
+                  [default]
+                  aws_access_key_id={{ required "velero.backupStorage.accessKeyId is required" .Values.components.velero.backupStorage.accessKeyId }}
+                  aws_secret_access_key={{ required "velero.backupStorage.secretAccessKey is required" .Values.components.velero.backupStorage.secretAccessKey }}
                 {{- end }}
             {{- end}}
 
@@ -135,9 +157,24 @@ spec:
                   - '*'
                   snapshotVolumes: false
                   storageLocation: {{ .Values.global.cluster }}
+                  {{- if $snapshots }}
                   volumeSnapshotLocations:
                   - {{ .Values.global.cluster }}
+                  {{- end }}
                   ttl: 720h0m0s
+              {{- if $fsBackup.enabled }}
+              # Copies every pod volume's files to the backup storage location (Kopia).
+              daily-volumes:
+                schedule: {{ $fsBackup.schedule | quote }}
+                template:
+                  includeClusterResources: true
+                  includedNamespaces:
+                  - '*'
+                  snapshotVolumes: false
+                  defaultVolumesToFsBackup: true
+                  storageLocation: {{ .Values.global.cluster }}
+                  ttl: {{ $fsBackup.ttl }}
+              {{- end }}
 
             serviceAccount:
               server:
