@@ -124,11 +124,13 @@ spec:
               # velero.io/csi-volumesnapshot-class.
               features: EnableCSI
               {{- end }}
+            {{- if not $snapshots }}
             # OpenStack has no Velero volume snapshotter plugin (VolumeSnapshotLocation); it uses
             # CSI snapshots (volumeSnapshot.csi) or file system backup instead.
-            snapshotsEnabled: {{ $snapshots }}
-            deployNodeAgent: {{ $nodeAgent }}
+            snapshotsEnabled: false
+            {{- end }}
             {{- if $nodeAgent }}
+            deployNodeAgent: true
             nodeAgent:
               priorityClassName: {{ .Values.components.velero.priorityClassName }}
               resources: {{ toYaml $fsBackup.nodeAgent.resources | nindent 16 }}

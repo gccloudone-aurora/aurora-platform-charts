@@ -51,11 +51,12 @@ spec:
               policyTypes:
               - Egress
           {{- if eq (include "velero.nodeAgent.enabled" .) "true" }}
-          # Kopia repository maintenance Jobs carry only the velero.io/repo-name label.
+          # Kopia repository maintenance Jobs and data mover pods don't carry
+          # app.kubernetes.io/name: velero, so the policy above doesn't cover them.
           - apiVersion: networking.k8s.io/v1
             kind: NetworkPolicy
             metadata:
-              name: allow-egress-to-object-store-from-velero-repo-maintenance
+              name: allow-egress-to-object-store-from-velero-system
               namespace: velero-system
             spec:
               egress:
@@ -65,33 +66,7 @@ spec:
                 to:
                 - ipBlock:
                     cidr: 0.0.0.0/0
-              podSelector:
-                matchExpressions:
-                  - key: velero.io/repo-name
-                    operator: Exists
-              policyTypes:
-              - Egress
-          {{- end }}
-          {{- if and (eq (include "velero.csi.enabled" .) "true") .Values.components.velero.volumeSnapshot.csi.moveData }}
-          # Data mover pods (one per snapshotted volume) upload to the object store; they carry
-          # the velero.io/exposer-pod-group label.
-          - apiVersion: networking.k8s.io/v1
-            kind: NetworkPolicy
-            metadata:
-              name: allow-egress-to-object-store-from-velero-data-mover
-              namespace: velero-system
-            spec:
-              egress:
-              - ports:
-                - port: 443
-                  protocol: TCP
-                to:
-                - ipBlock:
-                    cidr: 0.0.0.0/0
-              podSelector:
-                matchExpressions:
-                  - key: velero.io/exposer-pod-group
-                    operator: Exists
+              podSelector: {}
               policyTypes:
               - Egress
           {{- end }}
