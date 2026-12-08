@@ -3,6 +3,16 @@ entries:
   argocd-instance:
   - apiVersion: v2
     appVersion: v3.3.19
+    created: "2026-12-08T01:10:43.22756777Z"
+    description: A Helm chart that configures Argo CD.
+    digest: c92b68103a94ded40a9af3a6a319a970c184b86529daae17927d6f457abd6a48
+    name: argocd-instance
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/argocd-instance-0.31.0/argocd-instance-0.31.0.tgz
+    version: 0.31.0
+  - apiVersion: v2
+    appVersion: v3.3.19
     created: "2026-12-08T01:03:01.148146226Z"
     description: A Helm chart that configures Argo CD.
     digest: dca6f01a25d6aa35c9881b97344d5d33976c9818663bb158d649eca045a0e9f1
@@ -978,6 +988,38 @@ entries:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-namespace-0.0.1/aurora-namespace-0.0.1.tgz
     version: 0.0.1
   aurora-platform:
+  - apiVersion: v2
+    appVersion: 2.0.0
+    created: "2026-12-08T01:10:43.483468849Z"
+    dependencies:
+    - alias: core
+      condition: core.enabled
+      name: aurora-core
+      repository: ""
+      version: 0.0.1
+    - alias: app
+      condition: app.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-app
+      repository: ""
+      version: 0.0.1
+    - alias: mgmt
+      condition: mgmt.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-mgmt
+      repository: ""
+      version: 0.0.1
+    description: Aurora Platform
+    digest: 53a4e81c1b84ad811d0c864ad4eeb144873ed51f6957ab1d802354676a98db25
+    name: aurora-platform
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-platform-0.0.370/aurora-platform-0.0.370.tgz
+    version: 0.0.370
   - apiVersion: v2
     appVersion: 2.0.0
     created: "2026-12-08T01:03:01.4902764Z"
@@ -13217,4 +13259,4 @@ entries:
     urls:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/raw-0.0.1/raw-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-08T01:03:01.491015467Z"
+generated: "2026-12-08T01:10:43.484709183Z"
