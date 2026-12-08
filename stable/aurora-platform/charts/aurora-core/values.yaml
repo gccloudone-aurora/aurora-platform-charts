@@ -2744,7 +2744,7 @@ components:
         image:
           # registry: docker.io
           repository: velero/velero-plugin-for-microsoft-azure
-          tag: "v1.14.5"
+          tag: "v1.14.4"
           # Hardened image, used when global.container.hardened is true.
           hardened:
             repository: ssc-spc.gc.ca/velero-plugin-for-microsoft-azure
@@ -2752,7 +2752,7 @@ components:
         image:
           # registry: docker.io
           repository: velero/velero-plugin-for-aws
-          tag: "v1.14.5"
+          tag: "v1.14.4"
           # Hardened image, used when global.container.hardened is true.
           hardened:
             repository: ssc-spc.gc.ca/velero-plugin-for-aws
