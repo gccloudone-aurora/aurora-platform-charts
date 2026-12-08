@@ -103,6 +103,12 @@ spec:
                 autodetect: false
 
             configuration:
+              # Kopia writes its repository config under $HOME/udmrepo. Images that run as a
+              # user without a home directory (e.g. Chainguard's) have HOME=/, which isn't
+              # writable; /scratch is the chart's writable emptyDir. Applies to the node agent too.
+              extraEnvVars:
+                - name: HOME
+                  value: /scratch
               backupStorageLocation:
               - name: {{ .Values.global.cluster }}
                 provider: {{ include "velero.provider" . }}
