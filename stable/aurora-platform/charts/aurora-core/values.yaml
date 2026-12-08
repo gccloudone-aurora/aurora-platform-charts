@@ -2693,19 +2693,58 @@ components:
 
     backupStorage: {}
       # bucket:
+      # caCert: ""  # Optional base64 CA bundle for the object store's TLS certificate.
+      ## azure
       # resourceGroupName:
       # storageAccountName:
       # subscriptionId:
+      ## openstack (S3-compatible object store, e.g. Ceph RGW, through the AWS plugin)
+      # s3Url: https://<object-store>
+      # region: default
+      # checksumAlgorithm: ""  # Empty turns off the AWS SDK's CRC32 upload checksum.
+      # accessKeyId:           # e.g. from `openstack ec2 credentials create`
+      # secretAccessKey:
 
-    volumeSnapshot: {}
+    volumeSnapshot:
+      ## azure
       # resourceGroupName:
+      # CSI volume snapshots through Velero's built-in CSI support (EnableCSI), e.g. Cinder CSI
+      # on OpenStack. Creates a VolumeSnapshotClass labelled for Velero and a daily schedule that
+      # snapshots every CSI volume. Needs the snapshot CRDs and snapshot-controller (RKE2 ships both).
+      csi:
+        enabled: false
+        driver: cinder.csi.openstack.org
+        # Cinder VolumeSnapshotClass parameters. force-create allows snapshots of attached
+        # (in-use) volumes. type: backup stores Cinder backups instead of snapshots.
+        parameters:
+          force-create: "true"
+        # Copy snapshot data to the backup storage location (data mover, Kopia), so backups don't
+        # depend on the Cinder backend that holds the volumes. Runs the node agent, which makes
+        # the namespace PSA privileged (it mounts /var/lib/kubelet/pods from the host).
+        # Kopia is Velero's only uploader: 1.17 stopped creating Restic backups and 1.19 removed Restic.
+        moveData: true
+        nodeAgent:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: '1'
+              memory: 1Gi
+          nodeSelector:
+            kubernetes.io/os: linux
+          # Run on every node that can host pods with volumes.
+          tolerations:
+            - operator: Exists
+        schedule: "0 3 * * *"
+        ttl: 720h0m0s
 
     plugins:
       azure:
         image:
           # registry: docker.io
           repository: velero/velero-plugin-for-microsoft-azure
-          tag: "v1.14.2"
+          tag: "v1.14.4"
           # Hardened image, used when global.container.hardened is true.
           hardened:
             repository: ssc-spc.gc.ca/velero-plugin-for-microsoft-azure
@@ -2713,7 +2752,10 @@ components:
         image:
           # registry: docker.io
           repository: velero/velero-plugin-for-aws
-          tag: "v1.12.1"
+          tag: "v1.14.4"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/velero-plugin-for-aws
       gcp:
         image:
           # registry: docker.io

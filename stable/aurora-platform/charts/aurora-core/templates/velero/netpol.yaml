@@ -50,6 +50,26 @@ spec:
                   app.kubernetes.io/name: velero
               policyTypes:
               - Egress
+          {{- if eq (include "velero.nodeAgent.enabled" .) "true" }}
+          # Kopia repository maintenance Jobs and data mover pods don't carry
+          # app.kubernetes.io/name: velero, so the policy above doesn't cover them.
+          - apiVersion: networking.k8s.io/v1
+            kind: NetworkPolicy
+            metadata:
+              name: allow-egress-to-object-store-from-velero-system
+              namespace: velero-system
+            spec:
+              egress:
+              - ports:
+                - port: 443
+                  protocol: TCP
+                to:
+                - ipBlock:
+                    cidr: 0.0.0.0/0
+              podSelector: {}
+              policyTypes:
+              - Egress
+          {{- end }}
           - apiVersion: networking.k8s.io/v1
             kind: NetworkPolicy
             metadata:
