@@ -2,16 +2,17 @@
 The image section for Cert Manager Controller.
 */}}
 {{- define "certManager.image" -}}
-{{- if (and .Values.components.certManager.image.registry .Values.components.certManager.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.certManager.image.registry .Values.components.certManager.image.repository }}
-{{- else if .Values.components.certManager.image.repository }}
-repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) .Values.components.certManager.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.certManager.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.certManager.image.tag }}
-tag: {{ .Values.components.certManager.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.certManager.image.pullPolicy }}
-pullPolicy: {{ .Values.components.certManager.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -19,16 +20,17 @@ pullPolicy: {{ .Values.components.certManager.image.pullPolicy }}
 The image section for Cert Manager Webhook.
 */}}
 {{- define "certManager.webhook.image" -}}
-{{- if (and .Values.components.certManager.webhook.image.registry .Values.components.certManager.webhook.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.certManager.webhook.image.registry .Values.components.certManager.webhook.image.repository }}
-{{- else if .Values.components.certManager.webhook.image.repository }}
-repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) .Values.components.certManager.webhook.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.certManager.webhook.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.certManager.webhook.image.tag }}
-tag: {{ .Values.components.certManager.webhook.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.certManager.webhook.image.pullPolicy }}
-pullPolicy: {{ .Values.components.certManager.webhook.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -36,16 +38,17 @@ pullPolicy: {{ .Values.components.certManager.webhook.image.pullPolicy }}
 The image section for Cert Manager Cainjector.
 */}}
 {{- define "certManager.cainjector.image" -}}
-{{- if (and .Values.components.certManager.cainjector.image.registry .Values.components.certManager.cainjector.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.certManager.cainjector.image.registry .Values.components.certManager.cainjector.image.repository }}
-{{- else if .Values.components.certManager.cainjector.image.repository }}
-repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) .Values.components.certManager.cainjector.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.certManager.cainjector.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.certManager.cainjector.image.tag }}
-tag: {{ .Values.components.certManager.cainjector.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.certManager.cainjector.image.pullPolicy }}
-pullPolicy: {{ .Values.components.certManager.cainjector.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -53,16 +56,17 @@ pullPolicy: {{ .Values.components.certManager.cainjector.image.pullPolicy }}
 The image section for Cert Manager ACME Solver.
 */}}
 {{- define "certManager.acmesolver.image" -}}
-{{- if (and .Values.components.certManager.acmesolver.image.registry .Values.components.certManager.acmesolver.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.certManager.acmesolver.image.registry .Values.components.certManager.acmesolver.image.repository }}
-{{- else if .Values.components.certManager.acmesolver.image.repository }}
-repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) .Values.components.certManager.acmesolver.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.certManager.acmesolver.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.certManager.acmesolver.image.tag }}
-tag: {{ .Values.components.certManager.acmesolver.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.certManager.acmesolver.image.pullPolicy }}
-pullPolicy: {{ .Values.components.certManager.acmesolver.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 

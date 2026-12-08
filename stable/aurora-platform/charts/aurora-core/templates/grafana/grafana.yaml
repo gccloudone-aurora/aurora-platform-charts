@@ -117,7 +117,7 @@ spec:
     
                           containers:
                             - name: grafana
-                              image: "{{ default "docker.io" .Values.global.container.registry }}/ssc-spc.gc.ca/grafana:13.2.1"
+                              image: "{{ include "grafana.instance.image" . }}"
                               env:
                               - name: GF_PLUGINS_PREINSTALL_AUTO_UPDATE
                                 value: "false"

@@ -55,7 +55,7 @@ argocdInstance:
 
   image:
     name: "argoproj/argocd"
-    version: "v3.1.16"
+    version: "v3.3.19"
 
   nodeSelector: {}
   tolerations: []
@@ -100,7 +100,7 @@ argocdInstance:
 
     image:
       name: "redis"
-      version: "6.2.6"
+      version: "8.10.4"
     resources: {}
       # limits:
       #   cpu: ""
@@ -121,6 +121,7 @@ argocdInstance:
       #   cpu: ""
       #   memory: ""
     serviceAccountAnnotations: {}
+    # -- Mount the repo-server's service account token (e.g. for AVP's kubernetessecret backend).
     mountSAToken: false
     labels: {}
 

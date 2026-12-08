@@ -1,0 +1,40 @@
+{{ if and .Values.components.velero.enabled (eq (include "velero.csi.enabled" .) "true") -}}
+{{- $csi := .Values.components.velero.volumeSnapshot.csi }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: "{{ .Values.global.cluster }}-velero-volumesnapshotclass"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: {{ .Values.global.project }}
+  source:
+    chart: {{ .Values.global.raw.helm.chart }}
+    repoURL: {{ default .Values.global.helm.repository .Values.global.raw.helm.repository }}
+    targetRevision: {{ .Values.global.raw.helm.targetRevision }}
+    helm:
+      releaseName: velero-volumesnapshotclass
+      values: |
+        resources:
+          # Velero picks the VolumeSnapshotClass of each CSI driver by this label.
+          - apiVersion: snapshot.storage.k8s.io/v1
+            kind: VolumeSnapshotClass
+            metadata:
+              name: velero-{{ (splitList "." (required "velero.volumeSnapshot.csi.driver is required" $csi.driver)) | first }}
+              labels:
+                velero.io/csi-volumesnapshot-class: "true"
+            driver: {{ $csi.driver }}
+            # Velero sets Delete itself when it expires a backup; Retain keeps snapshots if a
+            # namespace is deleted before then.
+            deletionPolicy: Retain
+            {{- with $csi.parameters }}
+            parameters: {{ toYaml . | nindent 14 }}
+            {{- end }}
+  destination:
+    name: {{ .Values.global.cluster }}
+    namespace: velero-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+{{- end }}

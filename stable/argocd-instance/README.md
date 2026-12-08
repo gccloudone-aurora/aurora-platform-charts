@@ -1,6 +1,6 @@
 # argocd-instance
 
-![Version: 0.28.0](https://img.shields.io/badge/Version-0.28.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.1.9](https://img.shields.io/badge/AppVersion-v3.1.9-informational?style=flat-square)
+![Version: 0.31.0](https://img.shields.io/badge/Version-0.31.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.3.19](https://img.shields.io/badge/AppVersion-v3.3.19-informational?style=flat-square)
 
 A Helm chart that configures Argo CD.
 
@@ -40,7 +40,7 @@ A Helm chart that configures Argo CD.
 | argocdInstance.gateway.ipName | string | `""` |  |
 | argocdInstance.globalProjects | list | `[]` |  |
 | argocdInstance.image.name | string | `"argoproj/argocd"` |  |
-| argocdInstance.image.version | string | `"v3.1.16"` |  |
+| argocdInstance.image.version | string | `"v3.3.19"` |  |
 | argocdInstance.imageRegistry.host | string | `"quay.io"` |  |
 | argocdInstance.imageRegistry.repository | string | `""` |  |
 | argocdInstance.ingressDomain | string | `""` |  |
@@ -53,14 +53,14 @@ A Helm chart that configures Argo CD.
 | argocdInstance.oidcAuthSP.clientSecret | string | `""` |  |
 | argocdInstance.oidcAuthSP.tenantID | string | `""` |  |
 | argocdInstance.redis.image.name | string | `"redis"` |  |
-| argocdInstance.redis.image.version | string | `"6.2.6"` |  |
+| argocdInstance.redis.image.version | string | `"8.10.4"` |  |
 | argocdInstance.redis.imageRegistry.host | string | `"docker.io"` |  |
 | argocdInstance.redis.imageRegistry.repository | string | `""` |  |
 | argocdInstance.redis.resources | object | `{}` |  |
 | argocdInstance.repo.extraRepoCommandArgs[0] | string | `"--parallelismlimit"` |  |
 | argocdInstance.repo.extraRepoCommandArgs[1] | string | `"10"` |  |
 | argocdInstance.repo.labels | object | `{}` |  |
-| argocdInstance.repo.mountSAToken | bool | `false` | Mount the repo-server's service account token (for example for the AVP kubernetessecret backend). Also uses the argocd-repo-server service account. |
+| argocdInstance.repo.mountSAToken | bool | `false` | Mount the repo-server's service account token (e.g. for AVP's kubernetessecret backend). |
 | argocdInstance.repo.resources | object | `{}` |  |
 | argocdInstance.repo.serviceAccountAnnotations | object | `{}` |  |
 | argocdInstance.server.autoscale.enabled | bool | `false` |  |
