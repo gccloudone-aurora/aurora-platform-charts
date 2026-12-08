@@ -121,6 +121,7 @@ argocdInstance:
       #   cpu: ""
       #   memory: ""
     serviceAccountAnnotations: {}
+    # -- Mount the repo-server's service account token (e.g. for AVP's kubernetessecret backend).
     mountSAToken: false
     labels: {}
 

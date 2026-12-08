@@ -2,19 +2,20 @@
 The image section for Prometheus Operator.
 */}}
 {{- define "prometheus.operator.image" -}}
-{{- if .Values.components.prometheus.operator.image.registry }}
-registry: {{ .Values.components.prometheus.operator.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.operator.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.image.repository }}
-repository: {{ .Values.components.prometheus.operator.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.image.tag }}
-tag: {{ .Values.components.prometheus.operator.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.operator.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -42,19 +43,20 @@ pullPolicy: {{ .Values.components.prometheus.operator.admissionWebhooks.image.pu
 The image section for Prometheus Operator Config Reloader.
 */}}
 {{- define "prometheus.operator.prometheusConfigReloader.image" -}}
-{{- if .Values.components.prometheus.operator.prometheusConfigReloader.image.registry }}
-registry: {{ .Values.components.prometheus.operator.prometheusConfigReloader.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.operator.prometheusConfigReloader.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.prometheusConfigReloader.image.repository }}
-repository: {{ .Values.components.prometheus.operator.prometheusConfigReloader.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.prometheusConfigReloader.image.tag }}
-tag: {{ .Values.components.prometheus.operator.prometheusConfigReloader.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.prometheusConfigReloader.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.operator.prometheusConfigReloader.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -62,19 +64,20 @@ pullPolicy: {{ .Values.components.prometheus.operator.prometheusConfigReloader.i
 The image section for Prometheus Operator Thanos.
 */}}
 {{- define "prometheus.operator.thanos.image" -}}
-{{- if .Values.components.prometheus.operator.thanos.image.registry }}
-registry: {{ .Values.components.prometheus.operator.thanos.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.operator.thanos.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.thanos.image.repository }}
-repository: {{ .Values.components.prometheus.operator.thanos.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.thanos.image.tag }}
-tag: {{ .Values.components.prometheus.operator.thanos.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.thanos.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.operator.thanos.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -82,19 +85,20 @@ pullPolicy: {{ .Values.components.prometheus.operator.thanos.image.pullPolicy }}
 The image section for AlertManagerSpec.
 */}}
 {{- define "prometheus.alertmanager.alertmanagerSpec.image" -}}
-{{- if .Values.components.prometheus.alertmanager.alertmanagerSpec.image.registry }}
-registry: {{ .Values.components.prometheus.alertmanager.alertmanagerSpec.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.alertmanager.alertmanagerSpec.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.alertmanager.alertmanagerSpec.image.repository }}
-repository: {{ .Values.components.prometheus.alertmanager.alertmanagerSpec.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.alertmanager.alertmanagerSpec.image.tag }}
-tag: {{ .Values.components.prometheus.alertmanager.alertmanagerSpec.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.alertmanager.alertmanagerSpec.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.alertmanager.alertmanagerSpec.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -102,19 +106,20 @@ pullPolicy: {{ .Values.components.prometheus.alertmanager.alertmanagerSpec.image
 The image section for PrometheusSpec.
 */}}
 {{- define "prometheus.prometheus.prometheusSpec.image" -}}
-{{- if .Values.components.prometheus.prometheus.prometheusSpec.image.registry }}
-registry: {{ .Values.components.prometheus.prometheus.prometheusSpec.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.prometheus.prometheusSpec.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.prometheus.prometheusSpec.image.repository }}
-repository: {{ .Values.components.prometheus.prometheus.prometheusSpec.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.prometheus.prometheusSpec.image.tag }}
-tag: {{ .Values.components.prometheus.prometheus.prometheusSpec.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.prometheus.prometheusSpec.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.prometheus.prometheusSpec.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -122,19 +127,20 @@ pullPolicy: {{ .Values.components.prometheus.prometheus.prometheusSpec.image.pul
 The image section for ThanosRulerSpec.
 */}}
 {{- define "prometheus.thanosRuler.thanosRulerSpec.image" -}}
-{{- if .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.registry }}
-registry: {{ .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.thanosRuler.thanosRulerSpec.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.repository }}
-repository: {{ .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.tag }}
-tag: {{ .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.thanosRuler.thanosRulerSpec.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -237,16 +243,17 @@ pullPolicy: {{ .Values.components.prometheus.grafana.sidecar.image.pullPolicy }}
 The image section for Kube State Metrics.
 */}}
 {{- define "prometheus.kubeStateMetrics.image" -}}
-{{- if (and .Values.components.prometheus.kubeStateMetrics.image.registry .Values.components.prometheus.kubeStateMetrics.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.prometheus.kubeStateMetrics.image.registry .Values.components.prometheus.kubeStateMetrics.image.repository }}
-{{- else if .Values.components.prometheus.kubeStateMetrics.image.repository }}
-repository: {{ printf "%s" .Values.components.prometheus.kubeStateMetrics.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.kubeStateMetrics.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s" $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.kubeStateMetrics.image.tag }}
-tag: {{ .Values.components.prometheus.kubeStateMetrics.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.kubeStateMetrics.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.kubeStateMetrics.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -254,16 +261,20 @@ pullPolicy: {{ .Values.components.prometheus.kubeStateMetrics.image.pullPolicy }
 The image section for Prometheus Node Exporter.
 */}}
 {{- define "prometheus.prometheusNodeExporter.image" -}}
-{{- if (and .Values.components.prometheus.prometheusNodeExporter.image.registry .Values.components.prometheus.prometheusNodeExporter.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.prometheus.prometheusNodeExporter.image.registry .Values.components.prometheus.prometheusNodeExporter.image.repository }}
-{{- else if .Values.components.prometheus.prometheusNodeExporter.image.repository }}
-repository: {{ printf "%s" .Values.components.prometheus.prometheusNodeExporter.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.prometheusNodeExporter.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s" $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.prometheusNodeExporter.image.tag }}
-tag: {{ .Values.components.prometheus.prometheusNodeExporter.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.prometheusNodeExporter.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.prometheusNodeExporter.image.pullPolicy }}
+{{- if hasKey $img "distroless" }}
+distroless: {{ $img.distroless }}
+{{- end }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -272,21 +283,22 @@ pullPolicy: {{ .Values.components.prometheus.prometheusNodeExporter.image.pullPo
 The image section for Prometheus Blackbox Exporter.
 */}}
 {{- define "prometheus.blackboxExporter.image" -}}
-{{- if .Values.components.prometheus.blackboxExporter.image.registry }}
-registry: {{ .Values.components.prometheus.blackboxExporter.image.registry | quote }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.blackboxExporter.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry | quote }}
 {{- else if and .Values.global.container .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry | quote }}
 {{- else }}
 registry: "quay.io"
 {{- end }}
-{{- if .Values.components.prometheus.blackboxExporter.image.repository }}
-repository: {{ .Values.components.prometheus.blackboxExporter.image.repository | quote }}
+{{- if $img.repository }}
+repository: {{ $img.repository | quote }}
 {{- end }}
-{{- if .Values.components.prometheus.blackboxExporter.image.tag }}
-tag: {{ .Values.components.prometheus.blackboxExporter.image.tag | quote }}
+{{- if $img.tag }}
+tag: {{ $img.tag | quote }}
 {{- end }}
-{{- if .Values.components.prometheus.blackboxExporter.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.blackboxExporter.image.pullPolicy | quote }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy | quote }}
 {{- end }}
 {{- if .Values.components.prometheus.blackboxExporter.imagePullSecrets }}
 imagePullSecrets:

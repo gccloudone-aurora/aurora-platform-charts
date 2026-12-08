@@ -68,15 +68,15 @@ spec:
             trivy:
               image:
                 registry: {{ $platformRegistry }}
-                repository: {{ .Values.components.trivy.server.image.repository }}
-                tag: {{ .Values.components.trivy.server.image.tag }}
+                {{- include "trivy.server.image" . | nindent 16 }}
               dbRegistry: {{ .Values.components.trivy.server.dbRegistry }}
               javaDbRegistry: {{ .Values.components.trivy.server.javaDbRegistry }}
               severity: {{ .Values.components.trivy.severity }}
               storageClassName: {{ .Values.global.defaultStorageClass }}
               resources: {{ toYaml .Values.components.trivy.scanJobResources | nindent 16 }}
               ignoreUnfixed: {{ default "false" .Values.components.trivy.ignoreUnfixed }}
-              server: {{ toYaml .Values.components.trivy.server | nindent 16 }}
+              {{- /* The chart takes the server image from trivy.image above, so image is left out here. */}}
+              server: {{ toYaml (omit .Values.components.trivy.server "image") | nindent 16 }}
 
   destination:
     name: {{ .Values.global.cluster }}

@@ -8,7 +8,7 @@ global:
     # in the components section.
     # repository: https://myrepo.example.ca
 
-  container: {}
+  container:
     # Override all applications to pull
     # their container from the following
     # registry.
@@ -16,6 +16,10 @@ global:
     # You can override specific charts below
     # in the components section.
     # registry: docker.io
+    # Use hardened images (e.g. Chainguard, under ssc-spc.gc.ca/) where a component has one. Off by
+    # default: they need registry set to a registry that serves them, such as the SSC Artifactory
+    # mirror. When false, each component uses its upstream image.
+    hardened: false
 
   namespace:
     helm:
@@ -337,8 +341,11 @@ components:
     imagePullSecrets: []
     image:
       # registry: quay.io
-      repository: ssc-spc.gc.ca/cert-manager-controller
+      repository: jetstack/cert-manager-controller
       # tag: "v1.18.1"
+      # Hardened image, used when global.container.hardened is true.
+      hardened:
+        repository: ssc-spc.gc.ca/cert-manager-controller
       # pullPolicy: IfNotPresent
 
     prometheus:
@@ -380,8 +387,11 @@ components:
     webhook:
       image:
         # registry: quay.io
-        repository: ssc-spc.gc.ca/cert-manager-webhook
+        repository: jetstack/cert-manager-webhook
         # tag: "v1.18.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/cert-manager-webhook
         # pullPolicy: IfNotPresent
 
       replicas: 3
@@ -411,8 +421,11 @@ components:
     cainjector:
       image:
         # registry: quay.io
-        repository: ssc-spc.gc.ca/cert-manager-cainjector
+        repository: jetstack/cert-manager-cainjector
         # tag: "v1.18.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/cert-manager-cainjector
         # pullPolicy: IfNotPresent
 
       replicas: 3
@@ -442,8 +455,11 @@ components:
     acmesolver:
       image:
         # registry: quay.io
-        repository: ssc-spc.gc.ca/cert-manager-acmesolver
+        repository: jetstack/cert-manager-acmesolver
         # tag: "v1.18.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/cert-manager-acmesolver
         # pullPolicy: IfNotPresent
 
     startupapicheck:
@@ -706,8 +722,12 @@ components:
       initContainer:
         image:
           # registry: docker.io
-          repository: "ssc-spc.gc.ca/docker-dind"
-          tag: "28.5.2"
+          repository: docker
+          tag: "29.10.1-dind"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/docker-dind
+            tag: "29.10.1"
           # pullPolicy: IfNotPresent
 
       image:
@@ -1159,9 +1179,20 @@ components:
 
     image:
       # registry: ghcr.io
-      repository: ssc-spc.gc.ca/grafana-operator
+      repository: grafana/grafana-operator
       # tag: "v5.24.0"
+      # Hardened image, used when global.container.hardened is true.
+      hardened:
+        repository: ssc-spc.gc.ca/grafana-operator
       # pullPolicy: IfNotPresent
+    # The Grafana instance the operator runs.
+    instance:
+      image:
+        repository: grafana/grafana
+        tag: "13.2.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/grafana
 
     priorityClassName: platform-cluster-medium
 
@@ -1770,9 +1801,12 @@ components:
       prometheusConfigReloader:
         image:
           # registry: quay.io
-          repository: ssc-spc.gc.ca/prometheus-config-reloader
+          repository: prometheus-operator/prometheus-config-reloader
           # Keep in step with the prometheus-operator version (appVersion of kube-prometheus-stack).
           tag: "v0.95.2"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/prometheus-config-reloader
           # pullPolicy: IfNotPresent
 
         resources: {}
@@ -1795,8 +1829,11 @@ components:
       alertmanagerSpec:
         image:
           # registry: quay.io
-          repository: ssc-spc.gc.ca/prometheus-alertmanager
+          repository: prometheus/alertmanager
           tag: "v0.34.1"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/prometheus-alertmanager
           # pullPolicy: IfNotPresent
 
         replicas: 1
@@ -1855,8 +1892,11 @@ components:
       prometheusSpec:
         image:
           # registry: quay.io
-          repository: ssc-spc.gc.ca/prometheus
+          repository: prometheus/prometheus
           tag: "v3.14.0"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/prometheus
           # pullPolicy: IfNotPresent
 
         replicas: 1
@@ -2235,8 +2275,12 @@ components:
     imagePullSecrets: []
     image:
       # registry: docker.io
-      repository: ssc-spc.gc.ca/trivy-operator
-      tag: "0.36.1-dev"
+      repository: aquasec/trivy-operator
+      tag: "0.36.1"
+      # Hardened image, used when global.container.hardened is true.
+      hardened:
+        repository: ssc-spc.gc.ca/trivy-operator
+        tag: "0.36.1-dev"
       pullPolicy: IfNotPresent
 
     # This enables creating the secret for pulling the image
@@ -2363,8 +2407,12 @@ components:
     severity: "HIGH,CRITICAL"
     server:
       image:
-        repository: ssc-spc.gc.ca/trivy
-        tag: "0.76.2-dev"
+        repository: aquasec/trivy
+        tag: "0.76.2"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/trivy
+          tag: "0.76.2-dev"
       dbRegistry: "docker.io"
       javaDbRegistry: "docker.io"
       podSecurityContext:
@@ -2514,7 +2562,7 @@ components:
       image:
         # registry: quay.io
         repository: jetstack/trust-pkg-debian-bookworm
-        tag: "20230311-deb12u1.0"
+        tag: "20250419-deb12u2.1"
         # pullPolicy: IfNotPresent
 
       resources: {}
@@ -2605,8 +2653,11 @@ components:
     imagePullSecrets: []
     image:
       # registry: docker.io
-      repository: ssc-spc.gc.ca/velero
+      repository: velero/velero
       # tag: "v1.10.2"
+      # Hardened image, used when global.container.hardened is true.
+      hardened:
+        repository: ssc-spc.gc.ca/velero
       # pullPolicy: IfNotPresent
 
     resources:
@@ -2653,8 +2704,11 @@ components:
       azure:
         image:
           # registry: docker.io
-          repository: ssc-spc.gc.ca/velero-plugin-for-microsoft-azure
+          repository: velero/velero-plugin-for-microsoft-azure
           tag: "v1.14.2"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/velero-plugin-for-microsoft-azure
       aws:
         image:
           # registry: docker.io
