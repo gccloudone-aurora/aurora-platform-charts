@@ -999,7 +999,7 @@ Aurora Platform - Core Platform
 | components.velero.plugins.aws.image.tag | string | `"v1.14.5"` |  |
 | components.velero.plugins.azure.image.hardened.repository | string | `"ssc-spc.gc.ca/velero-plugin-for-microsoft-azure"` |  |
 | components.velero.plugins.azure.image.repository | string | `"velero/velero-plugin-for-microsoft-azure"` |  |
-| components.velero.plugins.azure.image.tag | string | `"v1.14.2"` |  |
+| components.velero.plugins.azure.image.tag | string | `"v1.14.5"` |  |
 | components.velero.plugins.gcp.image.repository | string | `"velero/velero-plugin-for-gcp"` |  |
 | components.velero.plugins.gcp.image.tag | string | `"v1.14.2"` |  |
 | components.velero.priorityClassName | string | `"platform-cluster-medium"` |  |
