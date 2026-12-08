@@ -3,6 +3,16 @@ entries:
   argocd-instance:
   - apiVersion: v2
     appVersion: v3.3.19
+    created: "2026-12-08T01:03:01.148146226Z"
+    description: A Helm chart that configures Argo CD.
+    digest: dca6f01a25d6aa35c9881b97344d5d33976c9818663bb158d649eca045a0e9f1
+    name: argocd-instance
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/argocd-instance-0.30.0/argocd-instance-0.30.0.tgz
+    version: 0.30.0
+  - apiVersion: v2
+    appVersion: v3.3.19
     created: "2026-12-07T19:40:20.373967277Z"
     description: A Helm chart that configures Argo CD.
     digest: dbbbeadd114d1cea71ffc88f8223c16d5528980472de91ede723c6ee768c9f03
@@ -968,6 +978,38 @@ entries:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-namespace-0.0.1/aurora-namespace-0.0.1.tgz
     version: 0.0.1
   aurora-platform:
+  - apiVersion: v2
+    appVersion: 2.0.0
+    created: "2026-12-08T01:03:01.4902764Z"
+    dependencies:
+    - alias: core
+      condition: core.enabled
+      name: aurora-core
+      repository: ""
+      version: 0.0.1
+    - alias: app
+      condition: app.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-app
+      repository: ""
+      version: 0.0.1
+    - alias: mgmt
+      condition: mgmt.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-mgmt
+      repository: ""
+      version: 0.0.1
+    description: Aurora Platform
+    digest: 9cbf529bdce454937f56d903de1839d1c8b982c50f6ba69f3cb99923d3bc6022
+    name: aurora-platform
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-platform-0.0.369/aurora-platform-0.0.369.tgz
+    version: 0.0.369
   - apiVersion: v2
     appVersion: 2.0.0
     created: "2026-12-07T23:27:06.255630508Z"
@@ -13175,4 +13217,4 @@ entries:
     urls:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/raw-0.0.1/raw-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-07T23:27:06.256568474Z"
+generated: "2026-12-08T01:03:01.491015467Z"
