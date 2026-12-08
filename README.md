@@ -138,7 +138,7 @@ Renovate runs from the `Renovate` GitHub Actions workflow because the hosted Ren
 
 
 ## argocd-instance
-- **Version:** 0.29.0
+- **Version:** 0.30.0
 - **Description:** A Helm chart that configures Argo CD.
 - **Documentation:** [README](./stable/argocd-instance/README.md)
 

@@ -100,7 +100,7 @@ argocdInstance:
 
     image:
       name: "redis"
-      version: "8.2.3-alpine"
+      version: "8.2.3"
     resources: {}
       # limits:
       #   cpu: ""
