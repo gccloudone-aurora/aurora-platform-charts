@@ -2,19 +2,20 @@
 The image section for Grafana Operator.
 */}}
 {{- define "grafana-operator.image" -}}
-{{- if .Values.components.grafana.image.registry }}
-registry: {{ .Values.components.grafana.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.grafana.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.grafana.image.repository }}
-repository: {{ .Values.components.grafana.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.grafana.image.tag }}
-tag: {{ .Values.components.grafana.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.grafana.image.pullPolicy }}
-pullPolicy: {{ .Values.components.grafana.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -27,4 +28,12 @@ azure provider or azure.clientId and azure.clientPassword set.
 {{- if and (dig "enabled" true $azure) (or (eq .Values.global.provider "azure") (and $azure.clientId $azure.clientPassword)) -}}
 true
 {{- end -}}
+{{- end }}
+
+{{/*
+The image for the Grafana instance.
+*/}}
+{{- define "grafana.instance.image" -}}
+{{- $img := include "aurora.image" (dict "image" .Values.components.grafana.instance.image "root" .) | fromJson }}
+{{- printf "%s/%s:%s" (default "docker.io" (coalesce $img.registry .Values.global.container.registry)) $img.repository $img.tag }}
 {{- end }}

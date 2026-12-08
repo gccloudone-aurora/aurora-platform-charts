@@ -2,16 +2,17 @@
 The image section for velero.
 */}}
 {{- define "velero.image" -}}
-{{- if (and .Values.components.velero.image.registry .Values.components.velero.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.velero.image.registry .Values.components.velero.image.repository }}
-{{- else if .Values.components.velero.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.velero.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.velero.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.velero.image.tag }}
-tag: {{ .Values.components.velero.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.velero.image.pullPolicy }}
-pullPolicy: {{ .Values.components.velero.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- if .Values.components.velero.imagePullSecrets }}
 pullSecrets:
@@ -39,7 +40,7 @@ The image section for velero plugins.
 {{- define "velero.plugin.image" -}}
   {{- $provider := .Values.global.provider -}}
   {{- $plugin := index .Values.components.velero.plugins $provider | default dict -}}
-  {{- $image := $plugin.image | default dict -}}
+  {{- $image := include "aurora.image" (dict "image" ($plugin.image | default dict) "root" .) | fromJson -}}
   {{- $registry := coalesce $image.registry .Values.global.container.registry "docker.io" -}}
   {{- $repository := required (printf "Missing velero.plugin.image.repository for provider '%s'" $provider) $image.repository -}}
   {{- $tag := default "latest" $image.tag -}}

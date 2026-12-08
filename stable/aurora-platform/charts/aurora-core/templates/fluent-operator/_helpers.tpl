@@ -19,16 +19,17 @@ pullPolicy: {{ .Values.components.fluentOperator.operator.image.pullPolicy }}
 The image section for Fluent Operator initContainer.
 */}}
 {{- define "fluentOperator.operator.initContainer.image" -}}
-{{- if (and .Values.components.fluentOperator.operator.initContainer.image.registry .Values.components.fluentOperator.operator.initContainer.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.fluentOperator.operator.initContainer.image.registry .Values.components.fluentOperator.operator.initContainer.image.repository }}
-{{- else if .Values.components.fluentOperator.operator.initContainer.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.fluentOperator.operator.initContainer.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.fluentOperator.operator.initContainer.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.fluentOperator.operator.initContainer.image.tag }}
-tag: {{ .Values.components.fluentOperator.operator.initContainer.image.tag | quote }}
+{{- if $img.tag }}
+tag: {{ $img.tag | quote }}
 {{- end }}
-{{- if .Values.components.fluentOperator.operator.initContainer.image.pullPolicy }}
-pullPolicy: {{ .Values.components.fluentOperator.operator.initContainer.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
