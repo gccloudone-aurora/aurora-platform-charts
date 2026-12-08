@@ -2752,7 +2752,10 @@ components:
         image:
           # registry: docker.io
           repository: velero/velero-plugin-for-aws
-          tag: "v1.12.1"
+          tag: "v1.14.5"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/velero-plugin-for-aws
       gcp:
         image:
           # registry: docker.io

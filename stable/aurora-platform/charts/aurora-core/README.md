@@ -994,8 +994,9 @@ Aurora Platform - Core Platform
 | components.velero.kubectl.image.repository | string | `"bitnamilegacy/kubectl"` |  |
 | components.velero.nodeSelector."kubernetes.io/os" | string | `"linux"` |  |
 | components.velero.nodeSelector."node.ssc-spc.gc.ca/purpose" | string | `"system"` |  |
+| components.velero.plugins.aws.image.hardened.repository | string | `"ssc-spc.gc.ca/velero-plugin-for-aws"` |  |
 | components.velero.plugins.aws.image.repository | string | `"velero/velero-plugin-for-aws"` |  |
-| components.velero.plugins.aws.image.tag | string | `"v1.12.1"` |  |
+| components.velero.plugins.aws.image.tag | string | `"v1.14.5"` |  |
 | components.velero.plugins.azure.image.hardened.repository | string | `"ssc-spc.gc.ca/velero-plugin-for-microsoft-azure"` |  |
 | components.velero.plugins.azure.image.repository | string | `"velero/velero-plugin-for-microsoft-azure"` |  |
 | components.velero.plugins.azure.image.tag | string | `"v1.14.2"` |  |
@@ -1009,7 +1010,18 @@ Aurora Platform - Core Platform
 | components.velero.serviceAccount.server.annotations | object | `{}` |  |
 | components.velero.tolerations[0].key | string | `"CriticalAddonsOnly"` |  |
 | components.velero.tolerations[0].operator | string | `"Exists"` |  |
-| components.velero.volumeSnapshot | object | `{}` |  |
+| components.velero.volumeSnapshot.csi.driver | string | `"cinder.csi.openstack.org"` |  |
+| components.velero.volumeSnapshot.csi.enabled | bool | `false` |  |
+| components.velero.volumeSnapshot.csi.moveData | bool | `true` |  |
+| components.velero.volumeSnapshot.csi.nodeAgent.nodeSelector."kubernetes.io/os" | string | `"linux"` |  |
+| components.velero.volumeSnapshot.csi.nodeAgent.resources.limits.cpu | string | `"1"` |  |
+| components.velero.volumeSnapshot.csi.nodeAgent.resources.limits.memory | string | `"1Gi"` |  |
+| components.velero.volumeSnapshot.csi.nodeAgent.resources.requests.cpu | string | `"100m"` |  |
+| components.velero.volumeSnapshot.csi.nodeAgent.resources.requests.memory | string | `"256Mi"` |  |
+| components.velero.volumeSnapshot.csi.nodeAgent.tolerations[0].operator | string | `"Exists"` |  |
+| components.velero.volumeSnapshot.csi.parameters.force-create | string | `"true"` |  |
+| components.velero.volumeSnapshot.csi.schedule | string | `"0 3 * * *"` |  |
+| components.velero.volumeSnapshot.csi.ttl | string | `"720h0m0s"` |  |
 | components.velero.workloadIdentity.enabled | bool | `true` |  |
 | components.vpa.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchLabels."app.kubernetes.io/name" | string | `"vertical-pod-autoscaler"` |  |
 | components.vpa.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
