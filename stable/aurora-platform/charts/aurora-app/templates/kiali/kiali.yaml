@@ -103,7 +103,18 @@ spec:
                                     pathType: Prefix
                     node_selector: {{ toYaml $.Values.components.kiali.nodeSelector | nindent 22 }}
                     tolerations: {{ toYaml $.Values.components.kiali.tolerations | nindent 22 }}
-                    affinity: {{ toYaml $.Values.components.kiali.affinity | nindent 22 }}
+                    {{- with $.Values.components.kiali.affinity }}
+                    affinity:
+                      {{- with .nodeAffinity }}
+                      node: {{ toYaml . | nindent 24 }}
+                      {{- end }}
+                      {{- with .podAffinity }}
+                      pod: {{ toYaml . | nindent 24 }}
+                      {{- end }}
+                      {{- with .podAntiAffinity }}
+                      pod_anti: {{ toYaml . | nindent 24 }}
+                      {{- end }}
+                    {{- end }}
                     priority_class_name: {{ $.Values.components.kiali.priorityClassName }}
                     view_only_mode: true
                   external_services:
