@@ -624,7 +624,7 @@ components:
       - key: CriticalAddonsOnly
         operator: Exists
     affinity:
-      podAntiAffinity:
+      pod_anti:
         preferredDuringSchedulingIgnoredDuringExecution:
         - weight: 1
           podAffinityTerm:
