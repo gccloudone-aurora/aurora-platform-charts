@@ -292,7 +292,7 @@ components:
     helm:
       # chart: aws-load-balancer-controller
       # repository: https://aws.github.io/eks-charts
-      targetRevision: 1.13.4
+      targetRevision: 3.7.0
 
     imagePullSecrets: []
     image:
@@ -1197,7 +1197,7 @@ components:
     helm:
       # chart: falco
       # repository: https://falcosecurity.github.io/charts
-      targetRevision: 6.2.5
+      targetRevision: 9.2.2
 
     resources: {}
     #   requests:
@@ -1231,21 +1231,21 @@ components:
         image:
           # registry: docker.io
           repository: falcosecurity/falco
-          tag: "0.41.3"
+          tag: "0.45.2"
           # pullPolicy: IfNotPresent
 
       falcoDriverLoader:
         image:
           # registry: docker.io
           repository: falcosecurity/falco-driver-loader
-          tag: "0.41.3"
+          tag: "0.45.2"
           # pullPolicy: IfNotPresent
 
       falcoctl:
         image:
           # registry: docker.io
           repository: falcosecurity/falcoctl
-          tag: "0.11.2"
+          tag: "0.14.3"
           # pullPolicy: IfNotPresent
 
       falcoSideKick:
@@ -1259,7 +1259,7 @@ components:
         image:
           # registry: docker.io
           repository: falcosecurity/k8s-metacollector
-          tag: "0.1.1"
+          tag: "0.1.5"
           # pullPolicy: IfNotPresent
 
     mounts:

@@ -245,7 +245,7 @@ components:
     helm:
       # chart: eck-operator
       # repository: https://helm.elastic.co
-      targetRevision: 2.16.1
+      targetRevision: 3.5.0
 
     imagePullSecrets: []
     image:
@@ -550,7 +550,7 @@ components:
     helm:
       # chart: kiali-operator
       # repository: https://kiali.org/helm-charts
-      targetRevision: 1.89.0
+      targetRevision: 2.33.0
 
     imagePullSecrets: []
     image:
@@ -574,7 +574,7 @@ components:
       - key: CriticalAddonsOnly
         operator: Exists
     affinity:
-      podAntiAffinity:
+      pod_anti:
         preferredDuringSchedulingIgnoredDuringExecution:
         - weight: 1
           podAffinityTerm:
