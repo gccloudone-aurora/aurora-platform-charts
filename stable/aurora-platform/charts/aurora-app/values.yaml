@@ -337,13 +337,13 @@ components:
       helm:
         # chart: base
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.29.1
+        targetRevision: 1.30.9
 
     cni:
       helm:
         # chart: cni
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.29.7
+        targetRevision: 1.30.9
 
       image:
         # registry: docker.io
@@ -476,7 +476,7 @@ components:
       helm:
         # chart: istiod
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.29.7
+        targetRevision: 1.30.9
 
       image:
         # registry: docker.io
@@ -554,7 +554,7 @@ components:
       helm:
         # chart: ztunnel
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.29.7
+        targetRevision: 1.30.9
 
       image:
         # registry: docker.io
@@ -600,7 +600,7 @@ components:
     helm:
       # chart: kiali-operator
       # repository: https://kiali.org/helm-charts
-      targetRevision: 1.89.0
+      targetRevision: 2.33.0
 
     imagePullSecrets: []
     image:
@@ -623,8 +623,10 @@ components:
     tolerations:
       - key: CriticalAddonsOnly
         operator: Exists
+    # Kubernetes format, passed as-is to the kiali-operator chart. kiali.yaml converts it to the
+    # Kiali CR format (node / pod / pod_anti).
     affinity:
-      pod_anti:
+      podAntiAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
         - weight: 1
           podAffinityTerm:

@@ -70,8 +70,8 @@ Aurora Platform - Application Components
 | components.elastic.resources.requests.memory | string | `"150Mi"` |  |
 | components.elastic.tolerations[0].key | string | `"CriticalAddonsOnly"` |  |
 | components.elastic.tolerations[0].operator | string | `"Exists"` |  |
-| components.istio.base.helm.targetRevision | string | `"1.29.1"` |  |
-| components.istio.cni.helm.targetRevision | string | `"1.29.7"` |  |
+| components.istio.base.helm.targetRevision | string | `"1.30.9"` |  |
+| components.istio.cni.helm.targetRevision | string | `"1.30.9"` |  |
 | components.istio.cni.hostProbeRoute.enabled | bool | `false` |  |
 | components.istio.cni.hostProbeRoute.image.override | string | `""` |  |
 | components.istio.cni.hostProbeRoute.image.repository | string | `"library/busybox"` |  |
@@ -117,7 +117,7 @@ Aurora Platform - Application Components
 | components.istio.ingressIstioController.tolerations[0].key | string | `"CriticalAddonsOnly"` |  |
 | components.istio.ingressIstioController.tolerations[0].operator | string | `"Exists"` |  |
 | components.istio.istioCustomResponses.helm.targetRevision | string | `"0.0.1"` |  |
-| components.istio.istiod.helm.targetRevision | string | `"1.29.7"` |  |
+| components.istio.istiod.helm.targetRevision | string | `"1.30.9"` |  |
 | components.istio.istiod.image.repository | string | `"ssc-spc.gc.ca"` |  |
 | components.istio.istiod.image.variant | string | `""` |  |
 | components.istio.istiod.oauth2.enabled | bool | `false` |  |
@@ -140,7 +140,7 @@ Aurora Platform - Application Components
 | components.istio.networkPolicy.ingressGeneral.extraIngressPorts | list | `[]` |  |
 | components.istio.prometheus.enabled | bool | `true` |  |
 | components.istio.ztunnel.enabled | bool | `true` |  |
-| components.istio.ztunnel.helm.targetRevision | string | `"1.29.7"` |  |
+| components.istio.ztunnel.helm.targetRevision | string | `"1.30.9"` |  |
 | components.istio.ztunnel.image.name | string | `"ztunnel"` |  |
 | components.istio.ztunnel.image.repository | string | `"ssc-spc.gc.ca"` |  |
 | components.istio.ztunnel.nodeSelector."kubernetes.io/os" | string | `"linux"` |  |
@@ -155,7 +155,7 @@ Aurora Platform - Application Components
 | components.kiali.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | components.kiali.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `1` |  |
 | components.kiali.enabled | bool | `true` |  |
-| components.kiali.helm.targetRevision | string | `"1.89.0"` |  |
+| components.kiali.helm.targetRevision | string | `"2.33.0"` |  |
 | components.kiali.image.repository | string | `"kiali/kiali-operator"` |  |
 | components.kiali.imagePullSecrets | list | `[]` |  |
 | components.kiali.instances[0].auth.strategy | string | `"anonymous"` |  |
