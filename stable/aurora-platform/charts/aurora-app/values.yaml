@@ -600,7 +600,7 @@ components:
     helm:
       # chart: kiali-operator
       # repository: https://kiali.org/helm-charts
-      targetRevision: 2.33.0
+      targetRevision: 2.36.0
 
     imagePullSecrets: []
     image:
