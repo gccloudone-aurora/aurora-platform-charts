@@ -1,4 +1,7 @@
 {{ if .Values.components.velero.enabled -}}
+{{- $snapshots := ne .Values.global.provider "openstack" }}
+{{- $csi := (.Values.components.velero.volumeSnapshot | default dict).csi | default dict }}
+{{- $nodeAgent := eq (include "velero.nodeAgent.enabled" .) "true" }}
 
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -48,7 +51,7 @@ spec:
                 type: RuntimeDefault
 
             initContainers:
-              - name: velero-plugin-for-{{ .Values.global.provider }}
+              - name: velero-plugin-for-{{ include "velero.provider" . }}
                 image: {{ include "velero.plugin.image" . }}
                 imagePullPolicy: IfNotPresent
                 securityContext:
@@ -100,16 +103,45 @@ spec:
                 autodetect: false
 
             configuration:
+              # Kopia writes its repository config under $HOME/udmrepo. Images that run as a
+              # user without a home directory (e.g. Chainguard's) have HOME=/, which isn't
+              # writable; /scratch is the chart's writable emptyDir. Applies to the node agent too.
+              extraEnvVars:
+                - name: HOME
+                  value: /scratch
               backupStorageLocation:
               - name: {{ .Values.global.cluster }}
-                provider: {{ .Values.global.provider }}
+                provider: {{ include "velero.provider" . }}
                 default: true
                 bucket: {{ required "velero.backupStorage.bucket is required" .Values.components.velero.backupStorage.bucket | quote }}
+                {{- with .Values.components.velero.backupStorage.caCert }}
+                caCert: {{ . | quote }}
+                {{- end }}
                 config: {{ include "velero.backupStorageLocation.config" . | nindent  18 }}
+              {{- if $snapshots }}
               volumeSnapshotLocation:
               - name: {{ .Values.global.cluster }}
                 provider: {{ .Values.global.provider }}
                 config: {{ include "velero.volumeSnapshotLocation.config" . | nindent 18 }}
+              {{- end }}
+              {{- if $csi.enabled }}
+              # CSI snapshots (e.g. Cinder CSI) through the VolumeSnapshotClass labelled
+              # velero.io/csi-volumesnapshot-class.
+              features: EnableCSI
+              {{- end }}
+            {{- if not $snapshots }}
+            # OpenStack has no Velero volume snapshotter plugin (VolumeSnapshotLocation); it uses
+            # CSI snapshots (volumeSnapshot.csi) instead.
+            snapshotsEnabled: false
+            {{- end }}
+            {{- if $nodeAgent }}
+            deployNodeAgent: true
+            nodeAgent:
+              priorityClassName: {{ .Values.components.velero.priorityClassName }}
+              resources: {{ toYaml $csi.nodeAgent.resources | nindent 16 }}
+              nodeSelector: {{ toYaml $csi.nodeAgent.nodeSelector | nindent 16 }}
+              tolerations: {{ toYaml $csi.nodeAgent.tolerations | nindent 16 }}
+            {{- end }}
             {{- if eq .Values.global.provider "gcp" }}
             credentials:
               useSecret: false
@@ -123,6 +155,11 @@ spec:
                   AZURE_TENANT_ID: {{ .Values.global.tenantId }}
                   AZURE_SUBSCRIPTION_ID: {{ .Values.global.subscriptionId }}
                   AZURE_RESOURCE_GROUP: {{ printf "%s-aks-managed-rg" .Values.global.cluster }}
+                {{- else if eq .Values.global.provider "openstack" }}
+                cloud: |
+                  [default]
+                  aws_access_key_id={{ required "velero.backupStorage.accessKeyId is required" .Values.components.velero.backupStorage.accessKeyId }}
+                  aws_secret_access_key={{ required "velero.backupStorage.secretAccessKey is required" .Values.components.velero.backupStorage.secretAccessKey }}
                 {{- end }}
             {{- end}}
 
@@ -135,9 +172,25 @@ spec:
                   - '*'
                   snapshotVolumes: false
                   storageLocation: {{ .Values.global.cluster }}
+                  {{- if $snapshots }}
                   volumeSnapshotLocations:
                   - {{ .Values.global.cluster }}
+                  {{- end }}
                   ttl: 720h0m0s
+              {{- if $csi.enabled }}
+              # Snapshots every CSI volume; with moveData the data mover copies the snapshot
+              # to the backup storage location (Kopia).
+              daily-volumes:
+                schedule: {{ $csi.schedule | quote }}
+                template:
+                  includeClusterResources: true
+                  includedNamespaces:
+                  - '*'
+                  snapshotVolumes: true
+                  snapshotMoveData: {{ $csi.moveData }}
+                  storageLocation: {{ .Values.global.cluster }}
+                  ttl: {{ $csi.ttl }}
+              {{- end }}
 
             serviceAccount:
               server:

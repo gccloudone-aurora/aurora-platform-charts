@@ -1,4 +1,4 @@
-{{ if .Values.components.certManager.enabled -}}
+{{ if and .Values.components.certManager.enabled .Values.components.certManager.issuers.enabled -}}
 
 apiVersion: argoproj.io/v1alpha1
 kind: Application

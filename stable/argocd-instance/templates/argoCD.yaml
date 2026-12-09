@@ -97,8 +97,11 @@ spec:
     version: {{ .Values.argocdInstance.image.version }}
     logLevel: {{ .Values.argocdInstance.logLevel }}
     labels: {{ toYaml .Values.argocdInstance.repo.labels | nindent 6 }}
-    {{- if .Values.argocdInstance.repo.serviceAccountAnnotations }}
+    {{- if or .Values.argocdInstance.repo.serviceAccountAnnotations .Values.argocdInstance.repo.mountSAToken }}
     serviceaccount: "argocd-repo-server"
+    {{- end }}
+    {{- if .Values.argocdInstance.repo.mountSAToken }}
+    mountsatoken: true
     {{- end }}
     volumeMounts:
       - mountPath: /etc/ssl/certs/custom.crt
@@ -247,6 +250,19 @@ spec:
     scopes: '[groups]'
 
   resourceHealthChecks:
+    - group: argoproj.io
+      kind: Application
+      check: |
+        hs = {}
+        hs.status = "Progressing"
+        hs.message = ""
+        if obj.status ~= nil and obj.status.health ~= nil then
+          hs.status = obj.status.health.status
+          if obj.status.health.message ~= nil then
+            hs.message = obj.status.health.message
+          end
+        end
+        return hs
     - group: kiali.io
       kind: Kiali
       check: |

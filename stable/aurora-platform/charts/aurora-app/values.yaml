@@ -286,6 +286,51 @@ components:
   istio:
     enabled: true
 
+    # Enable to install the pinned Gateway API CRDs and provision an Istio Gateway.
+    gatewayAPI:
+      enabled: false
+      crds:
+        repository: https://github.com/kubernetes-sigs/gateway-api.git
+        version: v1.4.1
+      # Must stay "general" to match legacy labels and ingress-general-system netpols.
+      name: general
+      # Same Secret as the legacy gateway so dual-running does not issue a second wildcard.
+      certificateSecretName: wildcard-tls
+      issuerName: letsencrypt
+      hsts:
+        enabled: true
+        value: max-age=31536000
+      replicas:
+        min: 3
+        max: 5
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+      nodeSelector:
+        kubernetes.io/os: linux
+        node.ssc-spc.gc.ca/purpose: gateway
+      tolerations:
+        - key: node.ssc-spc.gc.ca/purpose
+          operator: Equal
+          value: gateway
+          effect: NoSchedule
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    istio: general
+
+    # Also deploys the Ingress-to-VirtualService controller. Disable after traffic has moved to HTTPRoutes.
+    legacyGatewayEnabled: true
+
+    prometheus:
+      enabled: true
+
     imagePullSecrets: []
 
     base:
@@ -350,7 +395,7 @@ components:
       helm:
         # chart: istio-ingress-gateway
         # repository: https://gccloudone-aurora.github.io/aurora-platform-charts
-        targetRevision: 0.0.10
+        targetRevision: 0.0.11
 
       replicas: 3
       resources: {}
@@ -379,6 +424,11 @@ components:
                   istio: general
       # loadBalancerClass: ""
       # loadBalancerIP: XXX.XX.XX.XX
+
+      certificate:
+        # Creates the cert-manager Certificate for the gateway. Set to false to create the
+        # wildcard-tls secret in ingress-general-system yourself (no cert-manager needed).
+        create: true
 
       additionalDnsNames: []
       additionalLBPorts: []

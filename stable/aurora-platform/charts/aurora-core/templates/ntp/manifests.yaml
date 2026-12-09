@@ -89,11 +89,12 @@ spec:
                             # Compatibility link for Azure Linux/RHEL style config paths
                             ln -sf /etc/chrony/chrony.conf /etc/chrony.conf
 
-                            # Start the correct service (chrony vs chronyd)
-                            if systemctl list-unit-files | grep -q chronyd.service; then
-                                systemctl restart chronyd && systemctl enable chronyd
-                            else
+                            # Start the correct service: chrony on Debian/Ubuntu (where chronyd.service is
+                            # only an alias, which systemctl enable refuses), chronyd on RHEL/Azure Linux
+                            if systemctl list-unit-files chrony.service | grep -q '^chrony\.service'; then
                                 systemctl restart chrony && systemctl enable chrony
+                            else
+                                systemctl restart chronyd && systemctl enable chronyd
                             fi
 
                             sleep infinity

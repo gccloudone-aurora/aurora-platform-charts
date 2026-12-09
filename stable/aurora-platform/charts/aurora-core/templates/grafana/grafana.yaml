@@ -51,7 +51,7 @@ spec:
                       admin_password: {{ required "grafana.adminPassword is required" .Values.components.grafana.adminPassword | quote }}
                     server:
                       root_url: {{ .Values.components.grafana.serverUrl | default (printf "http://localhost:3000/login/azuread" .Values.components.grafana.serverUrl) | quote }}
-                    {{- if or (eq .Values.global.provider "azure") (and .Values.components.grafana.azure.clientId .Values.components.grafana.azure.clientPassword) }}
+                    {{- if include "grafana.azureSSO" . }}
                     auth.azuread:
                       enabled: "true"
                       name: "Azure AD"
@@ -105,7 +105,7 @@ spec:
                             - name: grafana-storage
                               persistentVolumeClaim:
                                 claimName: grafana-pvc
-                            {{- if or (eq .Values.global.provider "azure") (and .Values.components.grafana.azure.clientId .Values.components.grafana.azure.clientPassword) }}
+                            {{- if include "grafana.azureSSO" . }}
                             - name: auth-azuread-oauth-secret-mount
                               secret:
                                 secretName: auth-azuread-oauth-secret
@@ -117,7 +117,7 @@ spec:
     
                           containers:
                             - name: grafana
-                              image: "{{ default "docker.io" .Values.global.container.registry }}/ssc-spc.gc.ca/grafana:13.2.1"
+                              image: "{{ include "grafana.instance.image" . }}"
                               env:
                               - name: GF_PLUGINS_PREINSTALL_AUTO_UPDATE
                                 value: "false"
@@ -133,7 +133,7 @@ spec:
                               volumeMounts:
                                 - name: grafana-storage
                                   mountPath: /var/lib/grafana
-                               {{- if or (eq .Values.global.provider "azure") (and .Values.components.grafana.azure.clientId .Values.components.grafana.azure.clientPassword) }}
+                               {{- if include "grafana.azureSSO" . }}
                                 - name: auth-azuread-oauth-secret-mount
                                   mountPath: /etc/secrets/auth_azuread
                                   readOnly: true
