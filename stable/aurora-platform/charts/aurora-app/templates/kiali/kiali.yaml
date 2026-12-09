@@ -81,8 +81,7 @@ spec:
                     {{- end }}
                     
                   deployment:
-                    accessible_namespaces:
-                      - '**'
+                    cluster_wide_access: true
                     image_name: {{ include "kiali.instance.image" (dict "instance" . "values" $.Values) | quote }}
                     # image_version: operator_version
                     image_pull_secrets: {{ toYaml $.Values.components.kiali.imagePullSecrets | nindent 22 }}
