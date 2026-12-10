@@ -1,6 +1,6 @@
 dependencies:
 - name: gateway
   repository: https://blob.istio.io/istio-release/charts
-  version: 1.29.1
-digest: sha256:83e9f4fc11a5e91368b818822cf168f2de6be121eb869869ed070286676c9de3
-generated: "2026-10-13T11:45:33.716683-04:00"
+  version: 1.32.1
+digest: sha256:d948626db6ab2f0955c8b2e1b8de64013568a1b61510fd60bc59ed703714ed42
+generated: "2026-12-10T19:57:32.598447114Z"
