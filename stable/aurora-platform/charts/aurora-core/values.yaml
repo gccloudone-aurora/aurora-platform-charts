@@ -1237,7 +1237,7 @@ components:
     helm:
       # chart: falco
       # repository: https://falcosecurity.github.io/charts
-      targetRevision: 6.2.5
+      targetRevision: 9.2.2
 
     resources: {}
     #   requests:
