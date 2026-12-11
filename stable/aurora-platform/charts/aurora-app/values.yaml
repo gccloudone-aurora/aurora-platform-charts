@@ -337,13 +337,13 @@ components:
       helm:
         # chart: base
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.31.5
+        targetRevision: 1.32.1
 
     cni:
       helm:
         # chart: cni
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.31.5
+        targetRevision: 1.32.1
 
       image:
         # registry: docker.io
@@ -476,7 +476,7 @@ components:
       helm:
         # chart: istiod
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.31.5
+        targetRevision: 1.32.1
 
       image:
         # registry: docker.io
@@ -554,7 +554,7 @@ components:
       helm:
         # chart: ztunnel
         # repository: https://blob.istio.io/istio-release/charts
-        targetRevision: 1.31.5
+        targetRevision: 1.32.1
 
       image:
         # registry: docker.io
@@ -600,7 +600,7 @@ components:
     helm:
       # chart: kiali-operator
       # repository: https://kiali.org/helm-charts
-      targetRevision: 2.33.0
+      targetRevision: 2.36.0
 
     imagePullSecrets: []
     image:

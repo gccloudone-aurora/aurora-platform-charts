@@ -966,7 +966,7 @@ Aurora Platform - Core Platform
 | components.trustManager.tolerations[0].key | string | `"CriticalAddonsOnly"` |  |
 | components.trustManager.tolerations[0].operator | string | `"Exists"` |  |
 | components.vaultAgent.enabled | bool | `false` |  |
-| components.vaultAgent.helm.targetRevision | string | `"0.22.0"` |  |
+| components.vaultAgent.helm.targetRevision | string | `"0.35.0"` |  |
 | components.vaultAgent.imagePullSecrets | list | `[]` |  |
 | components.vaultAgent.injector.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchLabels."app.kubernetes.io/instance" | string | `"vault-agent"` |  |
 | components.vaultAgent.injector.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
