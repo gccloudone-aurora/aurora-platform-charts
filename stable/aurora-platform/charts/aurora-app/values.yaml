@@ -718,7 +718,7 @@ components:
     helm:
       # chart: solr-operator
       # repository: https://solr.apache.org/charts
-      targetRevision: 0.5.1
+      targetRevision: 0.10.0
 
     imagePullSecrets: []
     image:
