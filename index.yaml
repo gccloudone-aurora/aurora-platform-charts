@@ -990,6 +990,38 @@ entries:
   aurora-platform:
   - apiVersion: v2
     appVersion: 2.0.0
+    created: "2026-12-11T21:05:49.874092766Z"
+    dependencies:
+    - alias: core
+      condition: core.enabled
+      name: aurora-core
+      repository: ""
+      version: 0.0.1
+    - alias: app
+      condition: app.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-app
+      repository: ""
+      version: 0.0.1
+    - alias: mgmt
+      condition: mgmt.enabled
+      import-values:
+      - child: data
+        parent: global.imports
+      name: aurora-mgmt
+      repository: ""
+      version: 0.0.1
+    description: Aurora Platform
+    digest: 449a17704176a680733b49f9c37605241e7beecb3a2d30d3b39c67a8c4b3e846
+    name: aurora-platform
+    type: application
+    urls:
+    - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/aurora-platform-0.0.377/aurora-platform-0.0.377.tgz
+    version: 0.0.377
+  - apiVersion: v2
+    appVersion: 2.0.0
     created: "2026-12-10T19:57:25.621132599Z"
     dependencies:
     - alias: core
@@ -13451,4 +13483,4 @@ entries:
     urls:
     - https://github.com/gccloudone-aurora/aurora-platform-charts/releases/download/raw-0.0.1/raw-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-10T19:57:25.622315129Z"
+generated: "2026-12-11T21:05:49.874649271Z"
