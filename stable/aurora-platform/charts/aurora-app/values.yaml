@@ -245,7 +245,7 @@ components:
     helm:
       # chart: eck-operator
       # repository: https://helm.elastic.co
-      targetRevision: 2.16.1
+      targetRevision: 3.6.0
 
     imagePullSecrets: []
     image:
