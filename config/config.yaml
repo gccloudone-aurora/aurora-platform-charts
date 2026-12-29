@@ -21,7 +21,11 @@ global:
     #
     # You can override specific charts below
     # in the components section.
-    # registry: docker.io
+    # registry: artifacts-artefacts.devops.cloud-nuage.canada.ca/ssc-aurora-docker
+    #
+    # Use hardened images (e.g. Chainguard, under ssc-spc.gc.ca/) where a component has one.
+    # Needs registry set to a registry that serves them, such as the SSC Artifactory mirror.
+    # hardened: true
 
   # azure or aws
   provider: azure
@@ -84,11 +88,6 @@ core:
 
       image:
         tag: main
-
-      prometheus:
-        enabled: true
-        servicemonitor:
-          enabled: true
 
       aurora:
         secretDockerConfigJson: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-image-pull-secret>'
@@ -375,17 +374,6 @@ core:
 
       clusterController: {}
 
-      token: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-kubecost-token>'
-
-      azure:
-        subscriptionId: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-subscription-id>'
-        clientId: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-kubecost-sp-client-id>'
-        clientPassword: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-kubecost-sp-client-secret>'
-        tenantId: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-tenant-id>'
-
-      cloudServiceKey: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-kubecost-cloud-service-key>'
-      productKey: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-kubecost-product-key>'
-
     #################################
     #### Alloy (Grafana Group)   ####
     #################################
@@ -397,8 +385,8 @@ core:
         loki:
           write:
             url: "https://loki.<FILLIN_INGRESS_DOMAIN>/loki/api/v1/push"
-            username: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-loki-username'
-            password: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-loki-password'
+            username: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-loki-username>'
+            password: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-loki-password>'
 
     ###########
     ### NTP ###
@@ -454,20 +442,11 @@ core:
         thanosRulerSpec: {}
 
       grafana:
-        adminPassword: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-grafana-admin-password>'
-        authUrl: "https://login.microsoftonline.com/<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-tenant-id>/oauth2/v2.0/authorize"
-        tokenUrl: "https://login.microsoftonline.com/<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-tenant-id>/oauth2/v2.0/token"
-
         downloadDashboards: {}
 
         initChownData: {}
 
         sidecar: {}
-
-        lokiDataSource:
-          url: "http://loki-gateway.loki.svc.cluster.local"
-          user: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-loki-user>'
-          password: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-loki-password>'
 
       kubeStateMetrics: {}
 
