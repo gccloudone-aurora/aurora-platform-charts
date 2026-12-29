@@ -1,0 +1,5 @@
+# Code owners are requested for review automatically. The org ruleset requires
+# a code owner's approval before a PR can merge.
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+* @gccloudone-aurora/aurora
