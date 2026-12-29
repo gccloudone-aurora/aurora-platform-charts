@@ -147,8 +147,8 @@ components:
       helm:
         # chart: argo-workflows
         # repository: https://argoproj.github.io/argo-helm
-        # 0.47.5 is the last chart release on Argo Workflows 3.7 (it ships v3.7.11).
-        targetRevision: 0.47.5
+        # 2.0.23 is the last chart release on Argo Workflows 3.7 (it ships v3.7.11).
+        targetRevision: 2.0.23
 
       images:
         pullPolicy: IfNotPresent
