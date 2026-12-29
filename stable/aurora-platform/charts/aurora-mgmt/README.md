@@ -9,6 +9,7 @@ Aurora Platform - Management Components
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | components.argoFoundation.argocdInstance.applicationSet.resources | object | `{}` |  |
+| components.argoFoundation.argocdInstance.argocdVaultPlugin.enabled | bool | `true` |  |
 | components.argoFoundation.argocdInstance.argocdVaultPlugin.env | object | `{}` |  |
 | components.argoFoundation.argocdInstance.certificate.clusterIssuer | string | `"letsencrypt"` |  |
 | components.argoFoundation.argocdInstance.certificate.selfSigned | bool | `false` |  |
@@ -67,6 +68,7 @@ Aurora Platform - Management Components
 | components.argoSolution.argocdInstance.applicationSet.resources | object | `{}` |  |
 | components.argoSolution.argocdInstance.applicationSet.scmProviders | list | `[]` |  |
 | components.argoSolution.argocdInstance.applicationSet.sourceNamespaces[0] | string | `"/^gitops-((?!-system$).)*$/"` |  |
+| components.argoSolution.argocdInstance.argocdVaultPlugin.enabled | bool | `false` |  |
 | components.argoSolution.argocdInstance.argocdVaultPlugin.env | object | `{}` |  |
 | components.argoSolution.argocdInstance.controller.resources | object | `{}` |  |
 | components.argoSolution.argocdInstance.helm.targetRevision | string | `"0.31.0"` |  |

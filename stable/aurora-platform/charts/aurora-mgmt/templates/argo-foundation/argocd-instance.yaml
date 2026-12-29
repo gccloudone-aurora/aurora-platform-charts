@@ -51,7 +51,7 @@ spec:
               installationID: "platform"
 
               argocdVaultPlugin:
-                enabled: true
+                enabled: {{ .Values.components.argoFoundation.argocdInstance.argocdVaultPlugin.enabled }}
                 # NOTE: Enforces full path configuration dynamically via values only when a global registry is defined.
                 {{- if .Values.global.container.registry }}
                 imageRegistry:

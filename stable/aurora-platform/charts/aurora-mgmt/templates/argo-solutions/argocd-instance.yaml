@@ -49,15 +49,24 @@ spec:
               installationID: "solution"
 
               argocdVaultPlugin:
-                enabled: false
+                enabled: {{ .Values.components.argoSolution.argocdInstance.argocdVaultPlugin.enabled }}
+                {{- if .Values.components.argoSolution.argocdInstance.argocdVaultPlugin.enabled }}
+                {{- if .Values.global.container.registry }}
+                imageRegistry:
+                  host: {{ .Values.global.container.registry | quote }}
+                {{- end }}
+                env: {{ toYaml .Values.components.argoSolution.argocdInstance.argocdVaultPlugin.env | nindent 18 }}
+                {{- end }}
 
               sourceNamespaces: {{ toYaml .Values.components.argoSolution.argocdInstance.sourceNamespaces | nindent 16 }}
 
               globalProjects:
+                # Tenant AppProjects (aurora-namespace argocd-control-plane/project.yaml) carry
+                # argocd.argoproj.io/project-inherit: global; keep the value in step with that chart.
                 - projectName: "global-multi-tenant"
                   labelSelector:
                     key: "argocd.argoproj.io/project-inherit"
-                    value: "global-multi-tenant"
+                    value: "global"
                 - projectName: "global-bootstrap"
                   labelSelector:
                     key: "argocd.argoproj.io/project-inherit"

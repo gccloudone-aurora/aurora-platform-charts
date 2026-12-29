@@ -155,6 +155,9 @@ components:
           operator: Exists
 
       argocdVaultPlugin:
+        # Off by default. Turning it on lets tenant Applications in the solution Argo CD read secrets
+        # through the solution repo-server's identity, so treat it as a security decision.
+        enabled: false
         env: {}
           # ARGOCD_ENV_AVP_TYPE: ""
 
@@ -276,6 +279,10 @@ components:
           operator: Exists
 
       argocdVaultPlugin:
+        # Argo CD Vault Plugin (AVP) sidecar on the repo-server. aurora-platform's Applications with a
+        # plugin: source pass their values through AVP, so keep this on until they no longer do (for
+        # example after moving secrets to External Secrets Operator).
+        enabled: true
         env: {}
           # ARGOCD_ENV_AVP_TYPE: ""
 
