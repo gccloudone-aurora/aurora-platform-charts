@@ -2,15 +2,16 @@
 The image section for Elastic Operator.
 */}}
 {{- define "elastic.image" -}}
-{{- if (and .Values.components.elastic.image.registry .Values.components.elastic.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.elastic.image.registry .Values.components.elastic.image.repository }}
-{{- else if .Values.components.elastic.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.elastic.co" .Values.global.container.registry) .Values.components.elastic.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.elastic.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.elastic.co" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.elastic.image.tag }}
-tag: {{ .Values.components.elastic.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.elastic.image.pullPolicy }}
-pullPolicy: {{ .Values.components.elastic.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

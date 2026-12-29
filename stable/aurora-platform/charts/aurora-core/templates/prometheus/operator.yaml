@@ -218,6 +218,9 @@ spec:
                 priorityClassName: {{ .Values.components.prometheus.priorityClassName }}
             grafana:
               enabled: {{ .Values.components.prometheus.grafana.enabled }}
+              image: {{ default "{}" (include "prometheus.grafana.image" .) | nindent 16 }}
+              initChownData:
+                image: {{ default "{}" (include "prometheus.grafana.initChownData.image" .) | nindent 18 }}
 
             kube-state-metrics:
               image: {{ default "{}" (include "prometheus.kubeStateMetrics.image" .) | nindent 16 }}

@@ -2,10 +2,11 @@
 The image section for ntp.
 */}}
 {{- define "ntp.image" -}}
-{{- if (and .Values.components.ntp.image.registry .Values.components.ntp.image.repository .Values.components.ntp.image.tag) }}
-{{- printf "%s/%s:%s" .Values.components.ntp.image.registry .Values.components.ntp.image.repository .Values.components.ntp.image.tag }}
-{{- else if (and .Values.components.ntp.image.repository .Values.components.ntp.image.tag) }}
-{{- printf "%s/%s:%s" (default "docker.io" .Values.global.container.registry) .Values.components.ntp.image.repository .Values.components.ntp.image.tag }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.ntp.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository $img.tag) }}
+{{- printf "%s/%s:%s" $img.registry $img.repository $img.tag }}
+{{- else if (and $img.repository $img.tag) }}
+{{- printf "%s/%s:%s" (default "docker.io" .Values.global.container.registry) $img.repository $img.tag }}
 {{- else }}
 {{- printf "%s/%s:%s" "docker.io" "busybox" "latest" }}
 {{- end }}

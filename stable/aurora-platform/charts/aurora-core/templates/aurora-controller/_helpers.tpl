@@ -2,15 +2,16 @@
 The image section for CNP Controller.
 */}}
 {{- define "auroraController.image" -}}
-{{- if (and .Values.components.auroraController.image.registry .Values.components.auroraController.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.auroraController.image.registry .Values.components.auroraController.image.repository }}
-{{- else if .Values.components.auroraController.image.repository }}
-repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) .Values.components.auroraController.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.auroraController.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.auroraController.image.tag }}
-tag: {{ .Values.components.auroraController.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.auroraController.image.pullPolicy }}
-pullPolicy: {{ .Values.components.auroraController.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

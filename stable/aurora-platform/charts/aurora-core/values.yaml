@@ -723,11 +723,11 @@ components:
         image:
           # registry: docker.io
           repository: docker
-          tag: "29.10.1-dind"
+          tag: "29.10.2-dind"
           # Hardened image, used when global.container.hardened is true.
           hardened:
             repository: ssc-spc.gc.ca/docker-dind
-            tag: "29.10.1"
+            tag: "29.10.2"
           # pullPolicy: IfNotPresent
 
       image:
@@ -1189,7 +1189,8 @@ components:
     instance:
       image:
         repository: grafana/grafana
-        tag: "13.2.1"
+        # Latest 13.2 patch: Chainguard only rebuilds the newest patch of each minor line.
+        tag: "13.2.9"
         # Hardened image, used when global.container.hardened is true.
         hardened:
           repository: ssc-spc.gc.ca/grafana
@@ -1773,6 +1774,9 @@ components:
         # registry: quay.io
         repository: prometheus-operator/prometheus-operator
         # tag: "v0.62.0"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/prometheus-operator
         # pullPolicy: IfNotPresent
 
       resources: {}
@@ -1993,10 +1997,20 @@ components:
                     app.kubernetes.io/name: thanos
 
     grafana:
+      # Grafana bundled with kube-prometheus-stack. Off by default; the platform's Grafana comes from
+      # components.grafana (the Grafana operator). Left unset, kube-prometheus-stack would deploy it.
+      enabled: false
       image:
         # registry: docker.io
         repository: grafana/grafana
         # tag: "9.0.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/grafana
+          # The grafana chart's default tag is "<appVersion>-distroless", which Chainguard does not
+          # publish. Use the latest patch of the grafana subchart's minor version (appVersion 13.3.2
+          # in kube-prometheus-stack 94.2.0); Chainguard only rebuilds the newest patch.
+          tag: "13.3.4"
         # pullPolicy: IfNotPresent
 
       replicas: 1
@@ -2045,8 +2059,12 @@ components:
       initChownData:
         image:
           # registry: docker.io
-          repository: busybox
+          repository: library/busybox
           # tag: "1.31.1"
+          # Hardened image, used when global.container.hardened is true. It only runs chown,
+          # which Chainguard's busybox includes.
+          hardened:
+            repository: ssc-spc.gc.ca/busybox
           # pullPolicy: IfNotPresent
 
         resources: {}
@@ -2122,6 +2140,12 @@ components:
         # registry: quay.io
         repository: prometheus/node-exporter
         # tag: "v1.3.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/prometheus-node-exporter
+          # kube-prometheus-stack defaults to distroless, which appends -distroless to the tag;
+          # Chainguard tags have no such suffix.
+          distroless: false
         # pullPolicy: IfNotPresent
 
       replicas: 1
@@ -2151,11 +2175,14 @@ components:
       helm:
         # chart: prometheus-blackbox-exporter
         # repository: https://prometheus-community.github.io/helm-charts
-        targetRevision: 12.0.0
+        targetRevision: 12.1.1
       image:
         #registry: ""
         repository: prometheus/blackbox-exporter
         # tag: "v0.23.0"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/prometheus-blackbox-exporter
         # pullPolicy: IfNotPresent
       imagePullSecrets: []
 
@@ -2267,7 +2294,7 @@ components:
     helm:
       # chart: trivy-operator
       # repository: https://aquasecurity.github.io/helm-charts
-      targetRevision: 0.38.1
+      targetRevision: 0.39.0
 
     # This enables Trivy to use the global secret distributed by Aurora Controller for scanning
     useAuroraImagePullSecret: false
@@ -2276,11 +2303,11 @@ components:
     image:
       # registry: docker.io
       repository: aquasec/trivy-operator
-      tag: "0.36.1"
+      tag: "0.37.0"
       # Hardened image, used when global.container.hardened is true.
       hardened:
         repository: ssc-spc.gc.ca/trivy-operator
-        tag: "0.36.1-dev"
+        tag: "0.37.0-dev"
       pullPolicy: IfNotPresent
 
     # This enables creating the secret for pulling the image
@@ -2408,11 +2435,11 @@ components:
     server:
       image:
         repository: aquasec/trivy
-        tag: "0.76.2"
+        tag: "0.77.0"
         # Hardened image, used when global.container.hardened is true.
         hardened:
           repository: ssc-spc.gc.ca/trivy
-          tag: "0.76.2-dev"
+          tag: "0.77.0-dev"
       dbRegistry: "docker.io"
       javaDbRegistry: "docker.io"
       podSecurityContext:

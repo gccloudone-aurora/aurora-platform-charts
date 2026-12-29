@@ -27,18 +27,7 @@ spec:
             provider: {{ toYaml .Values.global.provider | nindent 16 }}
             argocdInstance:
 
-              {{- if and .Values.global.container .Values.global.container.registry }}
-              # NOTE: Swaps out public endpoints to use our central private JFrog virtual registry path context.
-              imageRegistry:
-                host: {{ .Values.global.container.registry | quote }}
-                repository: {{ .Values.components.argoFoundation.argocdInstance.imageRegistry.repository | quote }}
-              {{- if .Values.components.argoFoundation.argocdInstance.image }}
-              image: {{ toYaml .Values.components.argoFoundation.argocdInstance.image | nindent 16 }}
-              {{- end }}
-              argocdVaultPlugin:
-                imageRegistry:
-                  host: {{ .Values.global.container.registry | quote }}
-              {{- end }}
+              {{- include "argocdInstance.image" (dict "image" .Values.components.argoFoundation.argocdInstance.image "default" "quay.io" "root" .) | nindent 14 }}
 
               gateway: {{ toYaml .Values.components.argoFoundation.argocdInstance.gateway | nindent 16 }}
               nodeSelector: {{ toYaml .Values.components.argoFoundation.argocdInstance.nodeSelector | nindent 16 }}
@@ -93,15 +82,7 @@ spec:
                 resources: {{ toYaml .Values.components.argoFoundation.argocdInstance.applicationSet.resources | nindent 18 }}
 
               redis:
-                {{- if and .Values.global.container .Values.global.container.registry }}
-                # NOTE: Enforces full path configuration dynamically via values only when a global registry is defined.
-                imageRegistry:
-                  host: {{ .Values.global.container.registry | quote }}
-                  repository: {{ .Values.components.argoSolution.argocdInstance.redis.imageRegistry.repository | quote }}
-                image:
-                  name: {{ .Values.components.argoSolution.argocdInstance.redis.image.name | quote }}
-                  version: {{ .Values.components.argoSolution.argocdInstance.redis.image.version | quote }}
-                {{- end }}
+                {{- include "argocdInstance.image" (dict "image" .Values.components.argoFoundation.argocdInstance.redis.image "default" "docker.io" "root" .) | nindent 16 }}
                 resources: {{ toYaml .Values.components.argoFoundation.argocdInstance.redis.resources | nindent 18 }}
 
               notifications:

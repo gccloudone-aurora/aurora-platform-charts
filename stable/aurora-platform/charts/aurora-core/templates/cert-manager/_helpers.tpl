@@ -74,16 +74,17 @@ pullPolicy: {{ $img.pullPolicy }}
 The image section for Cert Manager Startup API Check.
 */}}
 {{- define "certManager.startupapicheck.image" -}}
-{{- if (and .Values.components.certManager.startupapicheck.image.registry .Values.components.certManager.startupapicheck.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.certManager.startupapicheck.image.registry .Values.components.certManager.startupapicheck.image.repository }}
-{{- else if .Values.components.certManager.startupapicheck.image.repository }}
-repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) .Values.components.certManager.startupapicheck.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.certManager.startupapicheck.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.certManager.startupapicheck.image.tag }}
-tag: {{ .Values.components.certManager.startupapicheck.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.certManager.startupapicheck.image.pullPolicy }}
-pullPolicy: {{ .Values.components.certManager.startupapicheck.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 

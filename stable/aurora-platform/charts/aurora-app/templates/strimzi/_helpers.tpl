@@ -2,19 +2,20 @@
 The image section for Strimzi Kafka Operator.
 */}}
 {{- define "strimzi.image" -}}
-{{- if .Values.components.strimzi.image.registry }}
-registry: {{ default .Values.components.strimzi.image.registry .Values.global.container.registry }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.strimzi.image "root" .) | fromJson -}}
+{{- if $img.registry }}
+registry: {{ default $img.registry .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.strimzi.image.repository }}
-repository: {{ .Values.components.strimzi.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.strimzi.image.name }}
-name: {{ .Values.components.strimzi.image.name }}
+{{- if $img.name }}
+name: {{ $img.name }}
 {{- end }}
-{{- if .Values.components.strimzi.image.tag }}
-tag: {{ .Values.components.strimzi.image.tag }}(default "quay.io" .Values.global.container.registry)
+{{- if $img.tag }}
+tag: {{ $img.tag }}(default "quay.io" .Values.global.container.registry)
 {{- end }}
-{{- if .Values.components.strimzi.image.pullPolicy }}
-pullPolicy: {{ .Values.components.strimzi.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

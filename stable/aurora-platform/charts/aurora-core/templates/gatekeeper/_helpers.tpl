@@ -2,21 +2,22 @@
 The image section for gatekeeper.
 */}}
 {{- define "gatekeeper.image" -}}
-{{- if (and .Values.components.gatekeeper.image.registry .Values.components.gatekeeper.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.gatekeeper.image.registry .Values.components.gatekeeper.image.repository }}
-{{- else if .Values.components.gatekeeper.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.gatekeeper.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.gatekeeper.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if (and .Values.components.gatekeeper.image.registry .Values.components.gatekeeper.image.crdRepository) }}
-crdRepository: {{ printf "%s/%s" .Values.components.gatekeeper.image.registry .Values.components.gatekeeper.image.crdRepository }}
-{{- else if .Values.components.gatekeeper.image.crdRepository }}
-crdRepository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.gatekeeper.image.crdRepository }}
+{{- if (and $img.registry $img.crdRepository) }}
+crdRepository: {{ printf "%s/%s" $img.registry $img.crdRepository }}
+{{- else if $img.crdRepository }}
+crdRepository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.crdRepository }}
 {{- end }}
-{{- if .Values.components.gatekeeper.image.tag }}
-tag: {{ .Values.components.gatekeeper.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.gatekeeper.image.pullPolicy }}
-pullPolicy: {{ .Values.components.gatekeeper.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- if .Values.components.gatekeeper.imagePullSecrets }}
 pullSecrets:
@@ -28,16 +29,17 @@ pullSecrets:
 The image section for gatekeeper postInstall.
 */}}
 {{- define "gatekeeper.postInstall.image" -}}
-{{- if (and .Values.components.gatekeeper.postInstall.image.registry .Values.components.gatekeeper.postInstall.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.gatekeeper.postInstall.image.registry .Values.components.gatekeeper.postInstall.image.repository }}
-{{- else if .Values.components.gatekeeper.postInstall.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.gatekeeper.postInstall.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.gatekeeper.postInstall.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.gatekeeper.postInstall.image.tag }}
-tag: {{ .Values.components.gatekeeper.postInstall.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.gatekeeper.postInstall.image.pullPolicy }}
-pullPolicy: {{ .Values.components.gatekeeper.postInstall.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- if .Values.components.gatekeeper.imagePullSecrets }}
 pullSecrets:
@@ -49,16 +51,17 @@ pullSecrets:
 The image section for gatekeeper postInstall probeWebhook.
 */}}
 {{- define "gatekeeper.postInstall.probeWebhook.image" -}}
-{{- if (and .Values.components.gatekeeper.postInstall.probeWebhook.image.registry .Values.components.gatekeeper.postInstall.probeWebhook.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.gatekeeper.postInstall.probeWebhook.image.registry .Values.components.gatekeeper.postInstall.probeWebhook.image.repository }}
-{{- else if .Values.components.gatekeeper.postInstall.probeWebhook.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.gatekeeper.postInstall.probeWebhook.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.gatekeeper.postInstall.probeWebhook.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.gatekeeper.postInstall.probeWebhook.image.tag }}
-tag: {{ .Values.components.gatekeeper.postInstall.probeWebhook.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.gatekeeper.postInstall.probeWebhook.image.pullPolicy }}
-pullPolicy: {{ .Values.components.gatekeeper.postInstall.probeWebhook.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -66,16 +69,17 @@ pullPolicy: {{ .Values.components.gatekeeper.postInstall.probeWebhook.image.pull
 The image section for gatekeeper postUpgrade.
 */}}
 {{- define "gatekeeper.postUpgrade.image" -}}
-{{- if (and .Values.components.gatekeeper.postUpgrade.image.registry .Values.components.gatekeeper.postUpgrade.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.gatekeeper.postUpgrade.image.registry .Values.components.gatekeeper.postUpgrade.image.repository }}
-{{- else if .Values.components.gatekeeper.postUpgrade.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.gatekeeper.postUpgrade.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.gatekeeper.postUpgrade.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.gatekeeper.postUpgrade.image.tag }}
-tag: {{ .Values.components.gatekeeper.postUpgrade.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.gatekeeper.postUpgrade.image.pullPolicy }}
-pullPolicy: {{ .Values.components.gatekeeper.postUpgrade.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- if .Values.components.gatekeeper.imagePullSecrets }}
 pullSecrets:
@@ -87,16 +91,17 @@ pullSecrets:
 The image section for gatekeeper preUninstall.
 */}}
 {{- define "gatekeeper.preUninstall.image" -}}
-{{- if (and .Values.components.gatekeeper.preUninstall.image.registry .Values.components.gatekeeper.preUninstall.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.gatekeeper.preUninstall.image.registry .Values.components.gatekeeper.preUninstall.image.repository }}
-{{- else if .Values.components.gatekeeper.preUninstall.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.gatekeeper.preUninstall.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.gatekeeper.preUninstall.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.gatekeeper.preUninstall.image.tag }}
-tag: {{ .Values.components.gatekeeper.preUninstall.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.gatekeeper.preUninstall.image.pullPolicy }}
-pullPolicy: {{ .Values.components.gatekeeper.preUninstall.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- if .Values.components.gatekeeper.imagePullSecrets }}
 pullSecrets:

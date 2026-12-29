@@ -24,13 +24,14 @@ pullSecrets:
 The image section for kubectl.
 */}}
 {{- define "velero.kubectl.image" -}}
-{{- if (and .Values.components.velero.kubectl.image.registry .Values.components.velero.kubectl.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.velero.kubectl.image.registry .Values.components.velero.kubectl.image.repository }}
-{{- else if .Values.components.velero.kubectl.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.velero.kubectl.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.velero.kubectl.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.velero.kubectl.image.tag }}
-tag: {{ .Values.components.velero.kubectl.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
 {{- end }}
 

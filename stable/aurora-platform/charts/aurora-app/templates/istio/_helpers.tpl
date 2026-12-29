@@ -2,144 +2,81 @@
 The image section for Istio.
 */}}
 {{- define "ingressIstioController.image" -}}
-{{- if (and .Values.components.istio.ingressIstioController.image.registry .Values.components.istio.ingressIstioController.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.istio.ingressIstioController.image.registry .Values.components.istio.ingressIstioController.image.repository }}
-{{- else if .Values.components.istio.ingressIstioController.image.repository }}
-repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) .Values.components.istio.ingressIstioController.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.istio.ingressIstioController.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.istio.ingressIstioController.image.tag }}
-tag: {{ .Values.components.istio.ingressIstioController.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.istio.ingressIstioController.image.pullPolicy }}
-pullPolicy: {{ .Values.components.istio.ingressIstioController.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
 {{/*
-The image section for istiod.
+Image values for an Istio chart (hub, image, tag, variant), resolved through aurora.image so
+global.container.hardened switches to the image's hardened block.
+  {{ include "istio.image" (dict "image" .Values.components.istio.cni.image "root" .) }}
+*/}}
+{{- define "istio.image" -}}
+{{- $image := include "aurora.image" . | fromJson -}}
+{{- $root := .root -}}
+{{- if (and $image.registry $image.repository) }}
+hub: {{ printf "%s/%s" $image.registry $image.repository }}
+{{- else if $image.repository }}
+hub: {{ printf "%s/%s" (default "docker.io" $root.Values.global.container.registry) $image.repository }}
+{{- end }}
+{{- if $image.name }}
+image: {{ $image.name | quote }}
+{{- end }}
+{{- if $image.tag }}
+tag: {{ $image.tag }}
+{{- end }}
+{{- if $image.pullPolicy }}
+imagePullPolicy: {{ $image.pullPolicy }}
+{{- end }}
+{{- if $root.Values.components.istio.imagePullSecrets }}
+imagePullSecrets: {{ $root.Values.components.istio.imagePullSecrets }}
+{{- end }}
+{{- if hasKey $image "variant" }}
+variant: {{ $image.variant | quote }}
+{{- end }}
+{{- end }}
+
+{{/*
+The image section for istiod (global.hub).
 */}}
 {{- define "istiod.image" -}}
-{{- if (and .Values.components.istio.istiod.image.registry .Values.components.istio.istiod.image.repository) }}
-hub: {{ printf "%s/%s" .Values.components.istio.istiod.image.registry .Values.components.istio.istiod.image.repository }}
-{{- else if .Values.components.istio.istiod.image.repository }}
-hub: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.istio.istiod.image.repository }}
-{{- end }}
-{{- if .Values.components.istio.istiod.image.tag }}
-tag: {{ .Values.components.istio.istiod.image.tag }}
-{{- end }}
-{{- if .Values.components.istio.istiod.image.pullPolicy }}
-imagePullPolicy: {{ .Values.components.istio.istiod.image.pullPolicy }}
-{{- end }}
-{{- if .Values.components.istio.imagePullSecrets }}
-imagePullSecrets: {{ .Values.components.istio.imagePullSecrets }}
-{{- end }}
-{{- if hasKey .Values.components.istio.istiod.image "variant" }}
-variant: {{ .Values.components.istio.istiod.image.variant | quote }}
-{{- end }}
+{{- include "istio.image" (dict "image" .Values.components.istio.istiod.image "root" .) }}
 {{- end }}
 
 {{/*
 The image section for istiod pilot.
 */}}
 {{- define "istiod.pilot.image" -}}
-{{- if (and .Values.components.istio.istiod.pilot.image.registry .Values.components.istio.istiod.pilot.image.repository) }}
-hub: {{ printf "%s/%s" .Values.components.istio.istiod.pilot.image.registry .Values.components.istio.istiod.pilot.image.repository }}
-{{- else if .Values.components.istio.istiod.pilot.image.repository }}
-hub: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.istio.istiod.pilot.image.repository }}
-{{- end }}
-{{- if .Values.components.istio.istiod.pilot.image.name }}
-image: {{ .Values.components.istio.istiod.pilot.image.name | quote }}
-{{- end }}
-{{- if .Values.components.istio.istiod.pilot.image.tag }}
-tag: {{ .Values.components.istio.istiod.pilot.image.tag }}
-{{- end }}
-{{- if .Values.components.istio.istiod.pilot.image.pullPolicy }}
-imagePullPolicy: {{ .Values.components.istio.istiod.pilot.image.pullPolicy }}
-{{- end }}
-{{- if .Values.components.istio.imagePullSecrets }}
-imagePullSecrets: {{ .Values.components.istio.imagePullSecrets }}
-{{- end }}
-{{- if .Values.components.istio.istiod.pilot.image.variant }}
-variant: {{ .Values.components.istio.istiod.pilot.image.variant }}
-{{- end }}
+{{- include "istio.image" (dict "image" .Values.components.istio.istiod.pilot.image "root" .) }}
 {{- end }}
 
 {{/*
 The image section for istiod proxy.
 */}}
 {{- define "istiod.proxy.image" -}}
-{{- if (and .Values.components.istio.istiod.proxy.image.registry .Values.components.istio.istiod.proxy.image.repository) }}
-hub: {{ printf "%s/%s" .Values.components.istio.istiod.proxy.image.registry .Values.components.istio.istiod.proxy.image.repository }}
-{{- else if .Values.components.istio.istiod.proxy.image.repository }}
-hub: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.istio.istiod.proxy.image.repository }}
+{{- include "istio.image" (dict "image" .Values.components.istio.istiod.proxy.image "root" .) }}
 {{- end }}
-{{- if .Values.components.istio.istiod.proxy.image.name }}
-image: {{ .Values.components.istio.istiod.proxy.image.name | quote }}
-{{- end }}
-{{- if .Values.components.istio.istiod.proxy.image.tag }}
-tag: {{ .Values.components.istio.istiod.proxy.image.tag }}
-{{- end }}
-{{- if .Values.components.istio.istiod.proxy.image.pullPolicy }}
-imagePullPolicy: {{ .Values.components.istio.istiod.proxy.image.pullPolicy }}
-{{- end }}
-{{- if .Values.components.istio.imagePullSecrets }}
-imagePullSecrets: {{ .Values.components.istio.imagePullSecrets }}
-{{- end }}
-{{- if .Values.components.istio.istiod.proxy.image.variant }}
-variant: {{ .Values.components.istio.istiod.proxy.image.variant }}
-{{- end }}
-{{- end }}
-
 
 {{/*
 The image section for istio-cni.
 */}}
 {{- define "istio-cni.image" -}}
-{{- if (and .Values.components.istio.cni.image.registry .Values.components.istio.cni.image.repository) }}
-hub: {{ printf "%s/%s" .Values.components.istio.cni.image.registry .Values.components.istio.cni.image.repository }}
-{{- else if .Values.components.istio.cni.image.repository }}
-hub: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.istio.cni.image.repository }}
+{{- include "istio.image" (dict "image" .Values.components.istio.cni.image "root" .) }}
 {{- end }}
-{{- if .Values.components.istio.cni.image.name }}
-image: {{ .Values.components.istio.cni.image.name | quote }}
-{{- end }}
-{{- if .Values.components.istio.cni.image.tag }}
-tag: {{ .Values.components.istio.cni.image.tag }}
-{{- end }}
-{{- if .Values.components.istio.cni.image.pullPolicy }}
-imagePullPolicy: {{ .Values.components.istio.cni.image.pullPolicy }}
-{{- end }}
-{{- if .Values.components.istio.imagePullSecrets }}
-imagePullSecrets: {{ .Values.components.istio.imagePullSecrets }}
-{{- end }}
-{{- if .Values.components.istio.cni.image.variant }}
-variant: {{ .Values.components.istio.cni.image.variant }}
-{{- end }}
-{{- end }}
-
 
 {{/*
 The image section for ztunnel.
 */}}
 {{- define "ztunnel.image" -}}
-{{- if (and .Values.components.istio.ztunnel.image.registry .Values.components.istio.ztunnel.image.repository) }}
-hub: {{ printf "%s/%s" .Values.components.istio.ztunnel.image.registry .Values.components.istio.ztunnel.image.repository }}
-{{- else if .Values.components.istio.ztunnel.image.repository }}
-hub: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.istio.ztunnel.image.repository }}
-{{- end }}
-{{- if .Values.components.istio.ztunnel.image.name }}
-image: {{ .Values.components.istio.ztunnel.image.name | quote }}
-{{- end }}
-{{- if .Values.components.istio.ztunnel.image.tag }}
-tag: {{ .Values.components.istio.ztunnel.image.tag }}
-{{- end }}
-{{- if .Values.components.istio.ztunnel.image.pullPolicy }}
-imagePullPolicy: {{ .Values.components.istio.ztunnel.image.pullPolicy }}
-{{- end }}
-{{- if .Values.components.istio.imagePullSecrets }}
-imagePullSecrets: {{ .Values.components.istio.imagePullSecrets }}
-{{- end }}
-{{- if .Values.components.istio.ztunnel.image.variant }}
-variant: {{ .Values.components.istio.ztunnel.image.variant }}
-{{- end }}
+{{- include "istio.image" (dict "image" .Values.components.istio.ztunnel.image "root" .) }}
 {{- end }}

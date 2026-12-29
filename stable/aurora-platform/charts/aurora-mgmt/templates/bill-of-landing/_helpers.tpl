@@ -2,15 +2,16 @@
 The image section for Bill of Landing
 */}}
 {{- define "billOfLanding.image" -}}
-{{- if (and .Values.components.billOfLanding.image.registry .Values.components.billOfLanding.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.billOfLanding.image.registry .Values.components.billOfLanding.image.repository }}
-{{- else if .Values.components.billOfLanding.image.repository }}
-repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.billOfLanding.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.billOfLanding.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.billOfLanding.image.tag }}
-tag: {{ .Values.components.billOfLanding.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.billOfLanding.image.pullPolicy }}
-pullPolicy: {{ .Values.components.billOfLanding.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

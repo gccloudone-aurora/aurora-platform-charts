@@ -8,7 +8,7 @@ global:
     # in the components section.
     # repository: https://myrepo.example.ca
 
-  container: {}
+  container:
     # Override all applications to pull
     # their container from the following
     # registry.
@@ -16,6 +16,10 @@ global:
     # You can override specific charts below
     # in the components section.
     # registry: docker.io
+    # Use hardened images (e.g. Chainguard, under ssc-spc.gc.ca/) where a component has one. Off by
+    # default: they need registry set to a registry that serves them, such as the SSC Artifactory
+    # mirror. When false, each component uses its upstream image.
+    hardened: false
 
   namespace:
     helm:
@@ -95,6 +99,9 @@ components:
       # registry: quay.io
       repository: argoprojlabs/argocd-operator
       tag: "v0.18.0"
+      # Hardened image, used when global.container.hardened is true.
+      hardened:
+        repository: ssc-spc.gc.ca/argocd-operator
       # pullPolicy: IfNotPresent
 
     priorityClassName: platform-cluster-medium
@@ -133,10 +140,13 @@ components:
 
       # disableAdmin: true
       # ingressDomain: ""
-      imageRegistry:
-        repository: "ssc-spc.gc.ca"
       image:
-        name: "argocd"
+        # registry: quay.io
+        repository: argoproj/argocd
+        # tag: "v3.3.19" (defaults to the argocd-instance chart's version)
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/argocd
       nodeSelector:
         kubernetes.io/os: linux
         node.ssc-spc.gc.ca/purpose: system
@@ -214,11 +224,13 @@ components:
         scmProviders: []
 
       redis:
-        imageRegistry:
-          repository: ssc-spc.gc.ca
         image:
-          name: redis
-          version: 8.10.4
+          # registry: docker.io
+          repository: redis
+          tag: 8.10.4
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/redis
         resources: {}
           # limits:
           #   cpu: ""
@@ -249,10 +261,13 @@ components:
 
       # disableAdmin: true
       # ingressDomain: ""
-      imageRegistry:
-        repository: "ssc-spc.gc.ca"
       image:
-        name: "argocd"
+        # registry: quay.io
+        repository: argoproj/argocd
+        # tag: "v3.3.19" (defaults to the argocd-instance chart's version)
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca/argocd
       nodeSelector:
         kubernetes.io/os: linux
         node.ssc-spc.gc.ca/purpose: system
@@ -331,11 +346,13 @@ components:
           #   memory: ""
 
       redis:
-        imageRegistry:
-          repository: ssc-spc.gc.ca
         image:
-          name: redis
-          version: 8.10.4
+          # registry: docker.io
+          repository: redis
+          tag: 8.10.4
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/redis
         resources: {}
           # limits:
           #   cpu: ""

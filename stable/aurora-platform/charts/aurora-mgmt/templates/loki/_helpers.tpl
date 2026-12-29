@@ -2,18 +2,19 @@
 The image section for Loki.
 */}}
 {{- define "loki.image" -}}
-{{- if (and .Values.components.loki.image.registry .Values.components.loki.image.repository) }}
-registry: {{ .Values.components.loki.image.registry }}
-repository: {{ .Values.components.loki.image.repository }}
-{{- else if .Values.components.loki.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.loki.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+registry: {{ $img.registry }}
+repository: {{ $img.repository }}
+{{- else if $img.repository }}
 registry: {{ default "docker.io" .Values.global.container.registry }}
-repository: {{ .Values.components.loki.image.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.loki.image.tag }}
-tag: {{ .Values.components.loki.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.loki.image.pullPolicy }}
-pullPolicy: {{ .Values.components.loki.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 

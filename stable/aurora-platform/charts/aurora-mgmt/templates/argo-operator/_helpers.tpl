@@ -2,15 +2,16 @@
 The image section for Argo Operator.
 */}}
 {{- define "argoOperator.image" -}}
-{{- if (and .Values.components.argoOperator.image.registry .Values.components.argoOperator.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.argoOperator.image.registry .Values.components.argoOperator.image.repository }}
-{{- else if .Values.components.argoOperator.image.repository }}
-repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) .Values.components.argoOperator.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.argoOperator.image "root" .) | fromJson }}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.argoOperator.image.tag }}
-tag: {{ .Values.components.argoOperator.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.argoOperator.image.pullPolicy }}
-pullPolicy: {{ .Values.components.argoOperator.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

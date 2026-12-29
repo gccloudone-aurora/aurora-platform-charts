@@ -8,7 +8,7 @@ global:
     # in the components section.
     # repository: https://myrepo.example.ca
 
-  container: {}
+  container:
     # Override all applications to pull
     # their container from the following
     # registry.
@@ -16,6 +16,10 @@ global:
     # You can override specific charts below
     # in the components section.
     # registry: docker.io
+    # Use hardened images (e.g. Chainguard, under ssc-spc.gc.ca/) where a component has one. Off by
+    # default: they need registry set to a registry that serves them, such as the SSC Artifactory
+    # mirror. When false, each component uses its upstream image.
+    hardened: false
 
   namespace:
     helm:
@@ -142,7 +146,8 @@ components:
       helm:
         # chart: argo-workflows
         # repository: https://argoproj.github.io/argo-helm
-        targetRevision: 0.42.1
+        # 0.47.5 is the last chart release on Argo Workflows 3.7 (it ships v3.7.11).
+        targetRevision: 0.47.5
 
       images:
         pullPolicy: IfNotPresent
@@ -154,7 +159,12 @@ components:
         image:
           # registry: quay.io
           repository: argoproj/workflow-controller
-          # tag: v3.2.4
+          # Newer than the chart's v3.7.11: Chainguard only publishes the latest 3.7 patch,
+          # so pin it here and upstream and hardened run the same version. Keep the three tags in step.
+          tag: v3.7.18
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/argo-workflowcontroller
 
         replicas: 2
         resources: {}
@@ -184,7 +194,12 @@ components:
         image:
           # registry: quay.io
           repository: argoproj/argoexec
-          # tag: v3.2.4
+          # Newer than the chart's v3.7.11: Chainguard only publishes the latest 3.7 patch,
+          # so pin it here and upstream and hardened run the same version. Keep the three tags in step.
+          tag: v3.7.18
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/argo-exec
 
         resources: {}
           # limits:
@@ -198,7 +213,12 @@ components:
         image:
           # registry: quay.io
           repository: argoproj/argocli
-          # tag: v3.2.4
+          # Newer than the chart's v3.7.11: Chainguard only publishes the latest 3.7 patch,
+          # so pin it here and upstream and hardened run the same version. Keep the three tags in step.
+          tag: v3.7.18
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca/argo-cli
 
         replicas: 2
         resources: {}
@@ -347,9 +367,13 @@ components:
 
       image:
         # registry: docker.io
-        repository: ssc-spc.gc.ca
-        name: istio-install-cni
+        repository: istio
+        name: install-cni
         # tag: "1.29.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca
+          name: istio-install-cni
         # pullPolicy: IfNotPresent
         # variant: distroless
       # Defaults by provider in istio-cni.yaml. Sets to /opt/cni/bin for azure/aws and /home/kubernetes/bin for gcp
@@ -480,9 +504,13 @@ components:
 
       image:
         # registry: docker.io
-        repository: ssc-spc.gc.ca
+        repository: istio
         # tag: "1.29.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca
         # pullPolicy: IfNotPresent
+        # Chainguard tags have no variant suffix, so keep this empty when hardened is on.
         variant: ""
 
       resources: {}
@@ -496,9 +524,13 @@ components:
       pilot:
         image:
           # registry: docker.io
-          repository: ssc-spc.gc.ca
-          name: istio-pilot
+          repository: istio
+          name: pilot
           # tag: "1.29.1"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca
+            name: istio-pilot
           # pullPolicy: IfNotPresent
           # variant: distroless
 
@@ -529,9 +561,13 @@ components:
       proxy:
         image:
           # registry: docker.io
-          repository: ssc-spc.gc.ca
-          name: istio-proxy
+          repository: istio
+          name: proxyv2
           # tag: "1.29.1"
+          # Hardened image, used when global.container.hardened is true.
+          hardened:
+            repository: ssc-spc.gc.ca
+            name: istio-proxy
           # pullPolicy: IfNotPresent
           # variant: distroless
 
@@ -558,9 +594,13 @@ components:
 
       image:
         # registry: docker.io
-        repository: ssc-spc.gc.ca
+        repository: istio
         name: ztunnel
         # tag: "1.29.1"
+        # Hardened image, used when global.container.hardened is true.
+        hardened:
+          repository: ssc-spc.gc.ca
+          name: ztunnel
         # pullPolicy: IfNotPresent
         # variant: distroless
 

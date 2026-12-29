@@ -2,19 +2,20 @@
 The image section for Alloy.
 */}}
 {{- define "alloy.image" -}}
-{{- if .Values.components.alloy.image.registry }}
-registry: {{ .Values.components.alloy.image.registry }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.alloy.image "root" .) | fromJson -}}
+{{- if $img.registry }}
+registry: {{ $img.registry }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.alloy.image.repository }}
-repository: {{ .Values.components.alloy.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.alloy.image.tag }}
-tag: {{ .Values.components.alloy.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.alloy.image.pullPolicy }}
-pullPolicy: {{ .Values.components.alloy.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 

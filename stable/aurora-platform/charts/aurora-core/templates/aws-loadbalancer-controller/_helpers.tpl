@@ -2,15 +2,16 @@
 The image section for AWS Load Balancer Controller.
 */}}
 {{- define "awsLoadbalancerController.image" -}}
-{{- if (and .Values.components.awsLoadbalancerController.image.registry .Values.components.awsLoadbalancerController.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.awsLoadbalancerController.image.registry .Values.components.awsLoadbalancerController.image.repository }}
-{{- else if .Values.components.awsLoadbalancerController.image.repository }}
-repository: {{ printf "%s/%s" (default "public.ecr.aws" .Values.global.container.registry) .Values.components.awsLoadbalancerController.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.awsLoadbalancerController.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "public.ecr.aws" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.awsLoadbalancerController.image.tag }}
-tag: {{ .Values.components.awsLoadbalancerController.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.awsLoadbalancerController.image.pullPolicy }}
-pullPolicy: {{ .Values.components.awsLoadbalancerController.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

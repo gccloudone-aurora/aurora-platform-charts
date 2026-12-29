@@ -52,7 +52,8 @@ spec:
                   tolerations: {{ toYaml .Values.components.istio.cni.tolerations | nindent 20 }}
                   containers:
                     - name: route
-                      image: "{{ default (printf "%s/%s:%s" (default "docker.io" .Values.global.container.registry) $route.image.repository $route.image.tag) $route.image.override }}"
+                      {{- $routeImage := include "aurora.image" (dict "image" $route.image "root" $) | fromJson }}
+                      image: "{{ default (printf "%s/%s:%s" (default "docker.io" $.Values.global.container.registry) $routeImage.repository $routeImage.tag) $routeImage.override }}"
                       command:
                         - /bin/sh
                         - -c

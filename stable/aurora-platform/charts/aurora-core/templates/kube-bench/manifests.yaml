@@ -42,7 +42,7 @@ spec:
                       containers:
                         - name: {{ .Chart.Name }}
                           image: {{ include "kubebench.image" . | quote }}
-                          imagePullPolicy: {{ .Values.components.kubebench.image.pullPolicy }}
+                          imagePullPolicy: {{ (include "aurora.image" (dict "image" .Values.components.kubebench.image "root" .) | fromJson).pullPolicy }}
                           command: {{ template "cronjob.command" . }}
                           resources: {{ toYaml .Values.components.kubebench.resources | nindent 28 }}
                           {{- with .Values.components.kubebench.volumeMounts }}

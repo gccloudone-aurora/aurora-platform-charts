@@ -23,19 +23,20 @@ pullPolicy: {{ $img.pullPolicy }}
 The image section for Prometheus Operator Admission Webhooks.
 */}}
 {{- define "prometheus.operator.admissionWebhooks.image" -}}
-{{- if .Values.components.prometheus.operator.admissionWebhooks.image.registry }}
-registry: {{ .Values.components.prometheus.operator.admissionWebhooks.image.registry  }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.operator.admissionWebhooks.image "root" .) | fromJson -}}
+{{- if $img.registry }}
+registry: {{ $img.registry  }}
 {{- else if .Values.global.container.registry }}
 registry: {{ .Values.global.container.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.admissionWebhooks.image.repository }}
-repository: {{ .Values.components.prometheus.operator.admissionWebhooks.image.repository }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.admissionWebhooks.image.tag }}
-tag: {{ .Values.components.prometheus.operator.admissionWebhooks.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.operator.admissionWebhooks.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.operator.admissionWebhooks.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -172,19 +173,22 @@ config:
 {{- end }}
 
 {{/*
-The image section for Grafana.
+The image section for the Grafana bundled with kube-prometheus-stack. The grafana chart takes the
+registry from global.imageRegistry first, then image.registry.
 */}}
 {{- define "prometheus.grafana.image" -}}
-{{- if (and .Values.components.prometheus.grafana.image.registry .Values.components.prometheus.grafana.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.prometheus.grafana.image.registry .Values.components.prometheus.grafana.image.repository }}
-{{- else if .Values.components.prometheus.grafana.image.repository }}
-repository: {{ printf "%s" .Values.components.prometheus.grafana.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.grafana.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.image.tag }}
-tag: {{ .Values.components.prometheus.grafana.image.tag }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.grafana.image.pullPolicy }}
+{{- if $img.tag }}
+tag: {{ $img.tag | quote }}
+{{- end }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -192,16 +196,17 @@ pullPolicy: {{ .Values.components.prometheus.grafana.image.pullPolicy }}
 The image section for Grafana Dashboards.
 */}}
 {{- define "prometheus.grafana.downloadDashboards.image" -}}
-{{- if (and .Values.components.prometheus.grafana.downloadDashboards.image.registry .Values.components.prometheus.grafana.downloadDashboards.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.prometheus.grafana.downloadDashboards.image.registry .Values.components.prometheus.grafana.downloadDashboards.image.repository }}
-{{- else if .Values.components.prometheus.grafana.downloadDashboards.image.repository }}
-repository: {{ printf "%s" .Values.components.prometheus.grafana.downloadDashboards.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.grafana.downloadDashboards.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s" $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.downloadDashboards.image.tag }}
-tag: {{ .Values.components.prometheus.grafana.downloadDashboards.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.downloadDashboards.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.grafana.downloadDashboards.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -209,16 +214,18 @@ pullPolicy: {{ .Values.components.prometheus.grafana.downloadDashboards.image.pu
 The image section for Grafana initChownData.
 */}}
 {{- define "prometheus.grafana.initChownData.image" -}}
-{{- if (and .Values.components.prometheus.grafana.initChownData.image.registry .Values.components.prometheus.grafana.initChownData.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.prometheus.grafana.initChownData.image.registry .Values.components.prometheus.grafana.initChownData.image.repository }}
-{{- else if .Values.components.prometheus.grafana.initChownData.image.repository }}
-repository: {{ printf "%s" .Values.components.prometheus.grafana.initChownData.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.grafana.initChownData.image "root" .) | fromJson }}
+{{- if $img.registry }}
+registry: {{ $img.registry }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.initChownData.image.tag }}
-tag: {{ .Values.components.prometheus.grafana.initChownData.image.tag }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.initChownData.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.grafana.initChownData.image.pullPolicy }}
+{{- if $img.tag }}
+tag: {{ $img.tag | quote }}
+{{- end }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -226,16 +233,17 @@ pullPolicy: {{ .Values.components.prometheus.grafana.initChownData.image.pullPol
 The image section for Grafana Sidecar.
 */}}
 {{- define "prometheus.grafana.sidecar.image" -}}
-{{- if (and .Values.components.prometheus.grafana.sidecar.image.registry .Values.components.prometheus.grafana.sidecar.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.prometheus.grafana.sidecar.image.registry .Values.components.prometheus.grafana.sidecar.image.repository }}
-{{- else if .Values.components.prometheus.grafana.sidecar.image.repository }}
-repository: {{ printf "%s" .Values.components.prometheus.grafana.sidecar.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.prometheus.grafana.sidecar.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s" $img.repository }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.sidecar.image.tag }}
-tag: {{ .Values.components.prometheus.grafana.sidecar.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.prometheus.grafana.sidecar.image.pullPolicy }}
-pullPolicy: {{ .Values.components.prometheus.grafana.sidecar.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 

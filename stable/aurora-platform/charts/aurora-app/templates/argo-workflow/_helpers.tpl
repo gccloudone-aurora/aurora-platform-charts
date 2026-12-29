@@ -1,52 +1,42 @@
 {{/*
+Image values for an Argo Workflows component (registry, repository, tag), resolved through
+aurora.image so global.container.hardened switches to the image's hardened block.
+  {{ include "argoWorkflow.image" (dict "image" .Values.components.argoWorkflow.workflow.controller.image "root" .) }}
+*/}}
+{{- define "argoWorkflow.image" -}}
+{{- $img := include "aurora.image" . | fromJson -}}
+{{- if $img.registry }}
+registry: {{ $img.registry }}
+{{- else if .root.Values.global.container.registry }}
+registry: {{ .root.Values.global.container.registry }}
+{{- end }}
+{{- if $img.repository }}
+repository: {{ $img.repository }}
+{{- end }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
+{{- end }}
+{{- end }}
+
+{{/*
 The image section for the Controller component of Argo Workflows.
 */}}
 {{- define "argoWorkflow.controller.image" -}}
-{{- if .Values.components.argoWorkflow.workflow.controller.image.registry }}
-registry: {{ .Values.components.argoWorkflow.workflow.controller.image.registry }}
-{{- else if .Values.global.container.registry }}
-registry: {{ .Values.global.container.registry }}
-{{- end }}
-{{- if .Values.components.argoWorkflow.workflow.controller.image.registry }}
-repository: {{ .Values.components.argoWorkflow.workflow.controller.image.repository }}
-{{- end }}
-{{- if .Values.components.argoWorkflow.workflow.controller.image.tag }}
-tag: {{ .Values.components.argoWorkflow.workflow.controller.image.tag }}
-{{- end }}
+{{- include "argoWorkflow.image" (dict "image" .Values.components.argoWorkflow.workflow.controller.image "root" .) }}
 {{- end }}
 
 {{/*
 The image section for the Executor component of Argo Workflows.
 */}}
 {{- define "argoWorkflow.executor.image" -}}
-{{- if .Values.components.argoWorkflow.workflow.executor.image.registry }}
-registry: {{ .Values.components.argoWorkflow.workflow.executor.image.registry }}
-{{- else if .Values.global.container.registry }}
-registry: {{ .Values.global.container.registry }}
-{{- end }}
-{{- if .Values.components.argoWorkflow.workflow.executor.image.registry }}
-repository: {{ .Values.components.argoWorkflow.workflow.executor.image.repository }}
-{{- end }}
-{{- if .Values.components.argoWorkflow.workflow.executor.image.tag }}
-tag: {{ .Values.components.argoWorkflow.workflow.executor.image.tag }}
-{{- end }}
+{{- include "argoWorkflow.image" (dict "image" .Values.components.argoWorkflow.workflow.executor.image "root" .) }}
 {{- end }}
 
 {{/*
 The image section for the Server component of Argo Workflows.
 */}}
 {{- define "argoWorkflow.server.image" -}}
-{{- if .Values.components.argoWorkflow.workflow.server.image.registry }}
-registry: {{ .Values.components.argoWorkflow.workflow.server.image.registry }}
-{{- else if .Values.global.container.registry }}
-registry: {{ .Values.global.container.registry }}
-{{- end }}
-{{- if .Values.components.argoWorkflow.workflow.server.image.registry }}
-repository: {{ .Values.components.argoWorkflow.workflow.server.image.repository }}
-{{- end }}
-{{- if .Values.components.argoWorkflow.workflow.server.image.tag }}
-tag: {{ .Values.components.argoWorkflow.workflow.server.image.tag }}
-{{- end }}
+{{- include "argoWorkflow.image" (dict "image" .Values.components.argoWorkflow.workflow.server.image "root" .) }}
 {{- end }}
 
 {{/*

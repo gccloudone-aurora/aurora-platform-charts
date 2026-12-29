@@ -2,16 +2,17 @@
 The image section for Kiali.
 */}}
 {{- define "kiali.image" -}}
-{{- if (and .Values.components.kiali.image.registry .Values.components.kiali.image.repository) }}
-repo: {{ printf "%s/%s" .Values.components.kiali.image.registry .Values.components.kiali.image.repository }}
-{{- else if .Values.components.kiali.image.repository }}
-repo: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) .Values.components.kiali.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.kiali.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repo: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repo: {{ printf "%s/%s" (default "quay.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.kiali.image.tag }}
-tag: {{ .Values.components.kiali.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.kiali.image.pullPolicy }}
-pullPolicy: {{ .Values.components.kiali.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- if .Values.components.kiali.imagePullSecrets }}
 pullSecrets: {{ .Values.components.kiali.imagePullSecrets }}

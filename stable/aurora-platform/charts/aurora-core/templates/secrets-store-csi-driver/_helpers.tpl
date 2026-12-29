@@ -2,16 +2,17 @@
 The image section for the driver image.
 */}}
 {{- define "driver.image" -}}
-{{- if (and .Values.components.secretsStoreCSIDriver.images.driver.registry .Values.components.secretsStoreCSIDriver.images.driver.image.repository) }}
-repository: "{{ .Values.components.secretsStoreCSIDriver.images.driver.image.registry }}/{{ .Values.components.secretsStoreCSIDriver.images.driver.image.repository }}"
-{{- else if .Values.components.secretsStoreCSIDriver.images.driver.image.repository }}
-repository: "{{ (default "registry.k8s.io" .Values.global.container.registry) }}/{{ .Values.components.secretsStoreCSIDriver.images.driver.image.repository }}"
+{{- $img := include "aurora.image" (dict "image" .Values.components.secretsStoreCSIDriver.images.driver.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: "{{ $img.registry }}/{{ $img.repository }}"
+{{- else if $img.repository }}
+repository: "{{ (default "registry.k8s.io" .Values.global.container.registry) }}/{{ $img.repository }}"
 {{- end }}
-{{- if .Values.components.secretsStoreCSIDriver.images.driver.image.tag }}
-tag: {{ .Values.components.secretsStoreCSIDriver.images.driver.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.secretsStoreCSIDriver.images.driver.image.pullPolicy }}
-pullPolicy: {{ .Values.components.secretsStoreCSIDriver.images.driver.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -19,16 +20,17 @@ pullPolicy: {{ .Values.components.secretsStoreCSIDriver.images.driver.image.pull
 The image section for the CRDs image.
 */}}
 {{- define "crds.image" -}}
-{{- if (and .Values.components.secretsStoreCSIDriver.images.crds.image.registry .Values.components.secretsStoreCSIDriver.images.crds.image.repository) }}
-repository: "{{ .Values.components.secretsStoreCSIDriver.images.crds.image.registry }}/{{ .Values.components.secretsStoreCSIDriver.images.crds.image.repository }}"
-{{- else if .Values.components.secretsStoreCSIDriver.images.crds.image.repository }}
-repository: "{{ (default "registry.k8s.io" .Values.global.container.registry) }}/{{ .Values.components.secretsStoreCSIDriver.images.crds.image.repository }}"
+{{- $img := include "aurora.image" (dict "image" .Values.components.secretsStoreCSIDriver.images.crds.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: "{{ $img.registry }}/{{ $img.repository }}"
+{{- else if $img.repository }}
+repository: "{{ (default "registry.k8s.io" .Values.global.container.registry) }}/{{ $img.repository }}"
 {{- end }}
-{{- if .Values.components.secretsStoreCSIDriver.images.crds.image.tag }}
-tag: {{ .Values.components.secretsStoreCSIDriver.images.crds.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.secretsStoreCSIDriver.images.crds.image.pullPolicy }}
-pullPolicy: {{ .Values.components.secretsStoreCSIDriver.images.crds.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -36,15 +38,16 @@ pullPolicy: {{ .Values.components.secretsStoreCSIDriver.images.crds.image.pullPo
 The image section for the Registrar image.
 */}}
 {{- define "registrar.image" -}}
-{{- if (and .Values.components.secretsStoreCSIDriver.images.registrar.image.registry .Values.components.secretsStoreCSIDriver.images.registrar.image.repository) }}
-repository: "{{ .Values.components.secretsStoreCSIDriver.images.registrar.image.registry }}/{{ .Values.components.secretsStoreCSIDriver.images.registrar.image.repository }}"
-{{- else if .Values.components.secretsStoreCSIDriver.images.registrar.image.repository }}
-repository: "{{ (default "registry.k8s.io" .Values.global.container.registry) }}/{{ .Values.components.secretsStoreCSIDriver.images.registrar.image.repository }}"
+{{- $img := include "aurora.image" (dict "image" .Values.components.secretsStoreCSIDriver.images.registrar.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: "{{ $img.registry }}/{{ $img.repository }}"
+{{- else if $img.repository }}
+repository: "{{ (default "registry.k8s.io" .Values.global.container.registry) }}/{{ $img.repository }}"
 {{- end }}
-{{- if .Values.components.secretsStoreCSIDriver.images.registrar.image.tag }}
-tag: {{ .Values.components.secretsStoreCSIDriver.images.registrar.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.secretsStoreCSIDriver.images.registrar.image.pullPolicy }}
-pullPolicy: {{ .Values.components.secretsStoreCSIDriver.images.registrar.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

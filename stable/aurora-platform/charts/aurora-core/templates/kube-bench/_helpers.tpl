@@ -2,10 +2,11 @@
 The image section for kubebench.
 */}}
 {{- define "kubebench.image" -}}
-{{- if (and .Values.components.kubebench.image.registry .Values.components.kubebench.image.repository .Values.components.kubebench.image.tag) }}
-{{- printf "%s/%s:%s" .Values.components.kubebench.image.registry .Values.components.kubebench.image.repository .Values.components.kubebench.image.tag }}
-{{- else if (and .Values.components.kubebench.image.repository .Values.components.kubebench.image.tag) }}
-{{- printf "%s/%s:%s" (default "docker.io" .Values.global.container.registry) .Values.components.kubebench.image.repository .Values.components.kubebench.image.tag }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.kubebench.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository $img.tag) }}
+{{- printf "%s/%s:%s" $img.registry $img.repository $img.tag }}
+{{- else if (and $img.repository $img.tag) }}
+{{- printf "%s/%s:%s" (default "docker.io" .Values.global.container.registry) $img.repository $img.tag }}
 {{- else }}
 {{- printf "%s/%s:%s" "docker.io" "busybox" "latest" }}
 {{- end }}

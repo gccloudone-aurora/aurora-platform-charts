@@ -2,16 +2,17 @@
 The image section for the VPA Recommender.
 */}}
 {{- define "vpa.recommender.image" -}}
-{{- if (and .Values.components.vpa.images.recommender.registry .Values.components.vpa.images.recommender.repository) }}
-repository: {{ printf "%s/%s" .Values.components.vpa.images.recommender.registry .Values.components.vpa.images.recommender.repository }}
-{{- else if .Values.components.vpa.images.recommender.repository }}
-repository: {{ printf "%s/%s" (default "registry.k8s.io" .Values.global.container.registry) .Values.components.vpa.images.recommender.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.vpa.images.recommender.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "registry.k8s.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.vpa.images.recommender.tag }}
-tag: {{ .Values.components.vpa.images.recommender.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.vpa.images.recommender.pullPolicy }}
-pullPolicy: {{ .Values.components.vpa.images.recommender.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -19,16 +20,17 @@ pullPolicy: {{ .Values.components.vpa.images.recommender.pullPolicy }}
 The image section for the VPA Updater.
 */}}
 {{- define "vpa.updater.image" -}}
-{{- if (and .Values.components.vpa.images.updater.registry .Values.components.vpa.images.updater.repository) }}
-repository: {{ printf "%s/%s" .Values.components.vpa.images.updater.registry .Values.components.vpa.images.updater.repository }}
-{{- else if .Values.components.vpa.images.updater.repository }}
-repository: {{ printf "%s/%s" (default "registry.k8s.io" .Values.global.container.registry) .Values.components.vpa.images.updater.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.vpa.images.updater.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "registry.k8s.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.vpa.images.updater.tag }}
-tag: {{ .Values.components.vpa.images.updater.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.vpa.images.updater.pullPolicy }}
-pullPolicy: {{ .Values.components.vpa.images.updater.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -36,32 +38,17 @@ pullPolicy: {{ .Values.components.vpa.images.updater.pullPolicy }}
 The image section for the VPA Admission Controller.
 */}}
 {{- define "vpa.admissionController.image" -}}
-{{- if (and .Values.components.vpa.images.admissionController.registry .Values.components.vpa.images.admissionController.repository) }}
-repository: {{ printf "%s/%s" .Values.components.vpa.images.admissionController.registry .Values.components.vpa.images.admissionController.repository }}
-{{- else if .Values.components.vpa.images.admissionController.repository }}
-repository: {{ printf "%s/%s" (default "registry.k8s.io" .Values.global.container.registry) .Values.components.vpa.images.admissionController.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.vpa.images.admissionController.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "registry.k8s.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.vpa.images.admissionController.tag }}
-tag: {{ .Values.components.vpa.images.admissionController.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.vpa.images.admissionController.pullPolicy }}
-pullPolicy: {{ .Values.components.vpa.images.admissionController.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
-{{/*
-The image section for the Metrics Server (VPA dependency).
-*/}}
-{{- define "vpa.metricsServer.image" -}}
-{{- if (and .Values.components.vpa.metricsServer.image.registry .Values.components.vpa.metricsServer.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.vpa.metricsServer.image.registry .Values.components.vpa.metricsServer.image.repository }}
-{{- else if .Values.components.vpa.metricsServer.image.repository }}
-repository: {{ printf "%s/%s" (default "registry.k8s.io" .Values.global.container.registry) .Values.components.vpa.metricsServer.image.repository }}
-{{- end }}
-{{- if .Values.components.vpa.metricsServer.image.tag }}
-tag: {{ .Values.components.vpa.metricsServer.image.tag }}
-{{- end }}
-{{- if .Values.components.vpa.metricsServer.image.pullPolicy }}
-pullPolicy: {{ .Values.components.vpa.metricsServer.image.pullPolicy }}
-{{- end }}
-{{- end }}

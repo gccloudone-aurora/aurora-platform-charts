@@ -1,7 +1,8 @@
 {{ if .Values.components.trivy.enabled -}}
 {{- $platformRegistry := default "docker.io" .Values.global.container.registry -}}
 {{- $upstreamGlobalRegistry := $platformRegistry -}}
-{{- if .Values.components.trivy.image.registry -}}
+{{- $trivyImage := include "aurora.image" (dict "image" .Values.components.trivy.image "root" .) | fromJson -}}
+{{- if $trivyImage.registry -}}
 {{- $upstreamGlobalRegistry = "" -}}
 {{- end }}
 {{- $operator := deepCopy .Values.components.trivy.operator -}}

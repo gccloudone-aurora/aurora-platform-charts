@@ -2,16 +2,17 @@
 The image section for Argo Controller.
 */}}
 {{- define "argoController.image" -}}
-{{- if (and .Values.components.argoController.image.registry .Values.components.argoController.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.argoController.image.registry .Values.components.argoController.image.repository }}
-{{- else if .Values.components.argoController.image.repository }}
-repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) .Values.components.argoController.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.argoController.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.argoController.image.tag }}
-tag: {{ .Values.components.argoController.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.argoController.image.pullPolicy }}
-pullPolicy: {{ .Values.components.argoController.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 

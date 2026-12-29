@@ -16,8 +16,8 @@ Aurora Platform - Management Components
 | components.argoFoundation.argocdInstance.dex.google | object | `{}` |  |
 | components.argoFoundation.argocdInstance.gateway.enabled | bool | `false` |  |
 | components.argoFoundation.argocdInstance.helm.targetRevision | string | `"0.31.0"` |  |
-| components.argoFoundation.argocdInstance.image.name | string | `"argocd"` |  |
-| components.argoFoundation.argocdInstance.imageRegistry.repository | string | `"ssc-spc.gc.ca"` |  |
+| components.argoFoundation.argocdInstance.image.hardened.repository | string | `"ssc-spc.gc.ca/argocd"` |  |
+| components.argoFoundation.argocdInstance.image.repository | string | `"argoproj/argocd"` |  |
 | components.argoFoundation.argocdInstance.metrics.serviceMonitor.enabled | bool | `true` |  |
 | components.argoFoundation.argocdInstance.metrics.serviceMonitor.interval | string | `"30s"` |  |
 | components.argoFoundation.argocdInstance.netpol | object | `{}` |  |
@@ -25,9 +25,9 @@ Aurora Platform - Management Components
 | components.argoFoundation.argocdInstance.nodeSelector."node.ssc-spc.gc.ca/purpose" | string | `"system"` |  |
 | components.argoFoundation.argocdInstance.notifications | object | `{}` |  |
 | components.argoFoundation.argocdInstance.oidcAuthSP.credentials | object | `{}` |  |
-| components.argoFoundation.argocdInstance.redis.image.name | string | `"redis"` |  |
-| components.argoFoundation.argocdInstance.redis.image.version | string | `"8.10.4"` |  |
-| components.argoFoundation.argocdInstance.redis.imageRegistry.repository | string | `"ssc-spc.gc.ca"` |  |
+| components.argoFoundation.argocdInstance.redis.image.hardened.repository | string | `"ssc-spc.gc.ca/redis"` |  |
+| components.argoFoundation.argocdInstance.redis.image.repository | string | `"redis"` |  |
+| components.argoFoundation.argocdInstance.redis.image.tag | string | `"8.10.4"` |  |
 | components.argoFoundation.argocdInstance.redis.resources | object | `{}` |  |
 | components.argoFoundation.argocdInstance.register.clusters | object | `{}` |  |
 | components.argoFoundation.argocdInstance.register.repositories | object | `{}` |  |
@@ -53,6 +53,7 @@ Aurora Platform - Management Components
 | components.argoOperator.containerSecurityContext.runAsNonRoot | bool | `true` |  |
 | components.argoOperator.containerSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
 | components.argoOperator.helm.targetRevision | string | `"0.0.14"` |  |
+| components.argoOperator.image.hardened.repository | string | `"ssc-spc.gc.ca/argocd-operator"` |  |
 | components.argoOperator.image.repository | string | `"argoprojlabs/argocd-operator"` |  |
 | components.argoOperator.image.tag | string | `"v0.18.0"` |  |
 | components.argoOperator.imagePullSecrets | list | `[]` |  |
@@ -69,8 +70,8 @@ Aurora Platform - Management Components
 | components.argoSolution.argocdInstance.argocdVaultPlugin.env | object | `{}` |  |
 | components.argoSolution.argocdInstance.controller.resources | object | `{}` |  |
 | components.argoSolution.argocdInstance.helm.targetRevision | string | `"0.31.0"` |  |
-| components.argoSolution.argocdInstance.image.name | string | `"argocd"` |  |
-| components.argoSolution.argocdInstance.imageRegistry.repository | string | `"ssc-spc.gc.ca"` |  |
+| components.argoSolution.argocdInstance.image.hardened.repository | string | `"ssc-spc.gc.ca/argocd"` |  |
+| components.argoSolution.argocdInstance.image.repository | string | `"argoproj/argocd"` |  |
 | components.argoSolution.argocdInstance.metrics.serviceMonitor.enabled | bool | `true` |  |
 | components.argoSolution.argocdInstance.metrics.serviceMonitor.interval | string | `"30s"` |  |
 | components.argoSolution.argocdInstance.netpol | object | `{}` |  |
@@ -78,9 +79,9 @@ Aurora Platform - Management Components
 | components.argoSolution.argocdInstance.nodeSelector."node.ssc-spc.gc.ca/purpose" | string | `"system"` |  |
 | components.argoSolution.argocdInstance.notifications | object | `{}` |  |
 | components.argoSolution.argocdInstance.oidcAuthSP.credentials | object | `{}` |  |
-| components.argoSolution.argocdInstance.redis.image.name | string | `"redis"` |  |
-| components.argoSolution.argocdInstance.redis.image.version | string | `"8.10.4"` |  |
-| components.argoSolution.argocdInstance.redis.imageRegistry.repository | string | `"ssc-spc.gc.ca"` |  |
+| components.argoSolution.argocdInstance.redis.image.hardened.repository | string | `"ssc-spc.gc.ca/redis"` |  |
+| components.argoSolution.argocdInstance.redis.image.repository | string | `"redis"` |  |
+| components.argoSolution.argocdInstance.redis.image.tag | string | `"8.10.4"` |  |
 | components.argoSolution.argocdInstance.redis.resources | object | `{}` |  |
 | components.argoSolution.argocdInstance.register.clusters | object | `{}` |  |
 | components.argoSolution.argocdInstance.register.repositories | object | `{}` |  |
@@ -170,7 +171,7 @@ Aurora Platform - Management Components
 | components.thanos.storeGateway.tolerations[0].operator | string | `"Exists"` |  |
 | data.mgmt.enabled | bool | `true` |  |
 | global.cluster | string | `"in-cluster"` |  |
-| global.container | object | `{}` |  |
+| global.container.hardened | bool | `false` |  |
 | global.defaultStorageClass | string | `"default"` |  |
 | global.helm | object | `{}` |  |
 | global.ingressDomain | string | `"example.ca"` |  |

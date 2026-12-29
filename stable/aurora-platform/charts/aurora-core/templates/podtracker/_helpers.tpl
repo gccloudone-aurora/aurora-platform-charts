@@ -2,15 +2,16 @@
 The image section for PodTracker.
 */}}
 {{- define "podtracker.image" -}}
-{{- if (and .Values.components.podtracker.image.registry .Values.components.podtracker.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.podtracker.image.registry .Values.components.podtracker.image.repository }}
-{{- else if .Values.components.podtracker.image.repository }}
-repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) .Values.components.podtracker.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.podtracker.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.podtracker.image.tag }}
-tag: {{ .Values.components.podtracker.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.podtracker.image.pullPolicy }}
-pullPolicy: {{ .Values.components.podtracker.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}

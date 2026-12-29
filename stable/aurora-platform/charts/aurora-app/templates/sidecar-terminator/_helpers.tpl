@@ -2,16 +2,17 @@
 The image section for Sidecar Terminator.
 */}}
 {{- define "sidecar-terminator.image" -}}
-{{- if (and .Values.components.sidecarTerminator.image.registry .Values.components.sidecarTerminator.image.repository) }}
-repository: {{ printf "%s/%s" .Values.components.sidecarTerminator.image.registry .Values.components.sidecarTerminator.image.repository }}
-{{- else if .Values.components.sidecarTerminator.image.repository }}
-repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) .Values.components.sidecarTerminator.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.sidecarTerminator.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+repository: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+repository: {{ printf "%s/%s" (default "ghcr.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
-{{- if .Values.components.sidecarTerminator.image.tag }}
-tag: {{ .Values.components.sidecarTerminator.image.tag }}
+{{- if $img.tag }}
+tag: {{ $img.tag }}
 {{- end }}
-{{- if .Values.components.sidecarTerminator.image.pullPolicy }}
-pullPolicy: {{ .Values.components.sidecarTerminator.image.pullPolicy }}
+{{- if $img.pullPolicy }}
+pullPolicy: {{ $img.pullPolicy }}
 {{- end }}
 {{- end }}
 
@@ -19,9 +20,10 @@ pullPolicy: {{ .Values.components.sidecarTerminator.image.pullPolicy }}
 The image section for Sidecar Terminator Ephemeral.
 */}}
 {{- define "sidecar-terminator-ephemeral.image" -}}
-{{- if (and .Values.components.sidecarTerminator.terminator.image.registry .Values.components.sidecarTerminator.terminator.image.repository) }}
-image: {{ printf "%s/%s" .Values.components.sidecarTerminator.terminator.image.registry .Values.components.sidecarTerminator.terminator.image.repository }}
-{{- else if .Values.components.sidecarTerminator.terminator.image.repository }}
-image: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) .Values.components.sidecarTerminator.terminator.image.repository }}
+{{- $img := include "aurora.image" (dict "image" .Values.components.sidecarTerminator.terminator.image "root" .) | fromJson -}}
+{{- if (and $img.registry $img.repository) }}
+image: {{ printf "%s/%s" $img.registry $img.repository }}
+{{- else if $img.repository }}
+image: {{ printf "%s/%s" (default "docker.io" .Values.global.container.registry) $img.repository }}
 {{- end }}
 {{- end }}
