@@ -41,11 +41,13 @@ echo "" >>"$TEMP_FILE"
 echo "Generating Helm chart information..."
 echo ""
 
-# Include top-level charts and one-level sub-charts, skip deeply nested vendored ones
-mapfile -t CHART_FILES < <(
-  find "$CHARTS_DIR" -type f -name "Chart.yaml" \
-  ! -path "*/charts/*/charts/*" | sort
-)
+# Include top-level charts and one-level sub-charts, skip deeply nested vendored ones.
+# Read with a while loop rather than mapfile so this also runs on macOS's bash 3.2,
+# and sort with LC_ALL=C so the order is the same on every machine.
+CHART_FILES=()
+while IFS= read -r f; do
+  CHART_FILES+=("$f")
+done < <(find "$CHARTS_DIR" -type f -name "Chart.yaml" ! -path "*/charts/*/charts/*" | LC_ALL=C sort)
 
 for chart in "${CHART_FILES[@]}"; do
   CHART_DIR="$(dirname "$chart")"
@@ -83,8 +85,7 @@ for chart in "${CHART_FILES[@]}"; do
       fi
 
       if [[ -n "$DEP_ABS_PATH" && -f "$DEP_ABS_PATH/Chart.yaml" ]]; then
-        LOCAL_VER="$(yq e '.version' "$DEP_ABS_PATH/Chart.yaml")"
-        DEP_VER="$LOCAL_VER"
+        DEP_VER="$(yq e '.version' "$DEP_ABS_PATH/Chart.yaml")"
         DEP_REL_PATH="$(relpath "$DEP_ABS_PATH" "$REPO_ROOT")"
 
         if [ -f "$DEP_ABS_PATH/README.md" ]; then
@@ -95,15 +96,18 @@ for chart in "${CHART_FILES[@]}"; do
 
         # List subdirectories under templates/ directly
         if [ -d "$DEP_ABS_PATH/templates" ]; then
-          mapfile -t APP_DIRS < <(find "$DEP_ABS_PATH/templates" -mindepth 1 -maxdepth 1 -type d | sort)
+          APP_DIRS=()
+          while IFS= read -r d; do
+            APP_DIRS+=("$d")
+          done < <(find "$DEP_ABS_PATH/templates" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
           if (( ${#APP_DIRS[@]} )); then
             echo "    - _(Template-based ArgoCD Applications):_" >>"$TEMP_FILE"
+            for app in "${APP_DIRS[@]}"; do
+              APP_NAME="$(basename "$app")"
+              APP_REL="$(relpath "$app" "$REPO_ROOT")"
+              echo "      - [$APP_NAME](./$APP_REL)" >>"$TEMP_FILE"
+            done
           fi
-          for app in "${APP_DIRS[@]}"; do
-            APP_NAME="$(basename "$app")"
-            APP_REL="$(relpath "$app" "$REPO_ROOT")"
-            echo "      - [$APP_NAME](./$APP_REL)" >>"$TEMP_FILE"
-          done
         fi
       else
         REPO_TEXT="${DEP_REPO:-null}"
