@@ -68,7 +68,7 @@ spec:
           {{- if .Values.components.certManager.workloadIdentity.enabled }}
           azure.workload.identity/use: "true"
           {{- end }}
-        {{- end }}  
+        {{- end }}
 
         dns01RecursiveNameservers: {{ .Values.components.certManager.dns01RecursiveNameservers }}
         dns01RecursiveNameserversOnly: {{ .Values.components.certManager.dns01RecursiveNameserversOnly }}

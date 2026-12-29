@@ -9,7 +9,7 @@ metadata:
     argocd.argoproj.io/project-inherit: global
 spec:
 
-  # Which namespaces can use this AppProject 
+  # Which namespaces can use this AppProject
   sourceNamespaces:
     - {{ $.Release.Name }}
 

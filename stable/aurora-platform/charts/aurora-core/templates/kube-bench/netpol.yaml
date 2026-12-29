@@ -28,7 +28,7 @@ spec:
               egress:
                 - ports:
                     - protocol: TCP
-                      port: 443    
+                      port: 443
                   to:
                     - ipBlock:
                         cidr: 0.0.0.0/0

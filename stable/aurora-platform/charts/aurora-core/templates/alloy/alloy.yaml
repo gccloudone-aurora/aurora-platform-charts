@@ -46,7 +46,7 @@ spec:
                 - apiGroups: [""]
                   resources: ["events"]
                   verbs: ["get", "list", "watch"]
-            
+
             controller:
             # kubernetes_events will read once from cluster-wide API. Does not read per node.
             # daemonset multiplies ingestion, therefore run it as deployment

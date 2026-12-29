@@ -204,7 +204,7 @@ spec:
                       name: thanos-objstore-config
                       key: objstore.yml
                 {{- end }}
-                    
+
 
               thanosRulerSpec:
                 image: {{ default "{}" (include "prometheus.thanosRuler.thanosRulerSpec.image" .) | nindent 18 }}
@@ -236,8 +236,8 @@ spec:
               metricLabelsAllowlist:
                 - nodes=[agentpool]
                 - namespaces=[namespace.ssc-spc.gc.ca/purpose]
-              
-              ## Defines which resource types kube-state-metrics should be monitoring 
+
+              ## Defines which resource types kube-state-metrics should be monitoring
               collectors:
                 - pods
                 - deployments
@@ -252,7 +252,7 @@ spec:
                 - resourcequotas
                 - horizontalpodautoscalers
                 - ingresses
-              
+
               ## Release label is required so Prometheus Operator can scrape kube-state-metrics
               releaseLabel: true
               prometheus:

@@ -58,7 +58,7 @@ tests:
       exp_alerts:
         - exp_labels:
             severity: P3-Minor
-            to: "5.6.7.8"            
+            to: "5.6.7.8"
             scope: cluster
           exp_annotations:
             message: "CoreDNS health checks have failed to upstream server 5.6.7.8."

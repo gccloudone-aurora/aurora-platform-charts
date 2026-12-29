@@ -28,9 +28,9 @@ spec:
               - apiGroups:
                   - ""
                 resources:
-                  - namespaces 
-                  - nodes                 
-                verbs: [list, get, watch] 
+                  - namespaces
+                  - nodes
+                verbs: [list, get, watch]
               - apiGroups:
                   - networking.k8s.io
                 resources:

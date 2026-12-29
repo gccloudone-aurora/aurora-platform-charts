@@ -19,12 +19,12 @@ spec:
     helm:
       releaseName: trust-manager
       values: |
-        crds: 
+        crds:
           enabled: true
 
         image: {{ default "{}" (include "trustManager.image" .) | nindent 10 }}
         imagePullSecrets: {{ toYaml .Values.components.trustManager.imagePullSecrets | nindent 12 }}
-        
+
         replicaCount: {{ .Values.components.trustManager.replicas }}
         resources: {{ toYaml .Values.components.trustManager.resources | nindent 10 }}
         nodeSelector: {{ toYaml .Values.components.trustManager.nodeSelector | nindent 10 }}

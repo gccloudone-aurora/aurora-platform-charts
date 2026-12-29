@@ -27,7 +27,7 @@ spec:
                   labels:
                     dashboards: "aurora"
                 spec:
-    
+
                   persistentVolumeClaim:
                     spec:
                       accessModes:
@@ -36,7 +36,7 @@ spec:
                       resources:
                         requests:
                           storage: 20Gi
-                  
+
                   config:
                     auth.anonymous:
                       enabled: "false"
@@ -66,7 +66,7 @@ spec:
                       role_attribute_strict: "false"
                       role_attribute_path: "contains(roles[*], 'grafana-admin') && 'Admin' || 'Viewer'"
                       {{- end }}
-    
+
                   service:
                     metadata:
                       labels:
@@ -79,7 +79,7 @@ spec:
                           port: 3000
                           protocol: TCP
                           targetPort: 3000
-    
+
                   deployment:
                     spec:
                       strategy:
@@ -100,7 +100,7 @@ spec:
                           tolerations:
                             - key: CriticalAddonsOnly
                               operator: Exists
-                          
+
                           volumes:
                             - name: grafana-storage
                               persistentVolumeClaim:
@@ -114,7 +114,7 @@ spec:
                             - name: trust-manager-custom-ca
                               configMap:
                                 name: trust-manager-propagated-custom-ca
-    
+
                           containers:
                             - name: grafana
                               image: "{{ include "grafana.instance.image" . }}"
@@ -142,7 +142,7 @@ spec:
                                   mountPath: /etc/ssl/certs/ca-certificates.crt
                                   subPath: ca-certificates.crt
                                   readOnly: true
-    
+
               - apiVersion: monitoring.coreos.com/v1
                 kind: ServiceMonitor
                 metadata:

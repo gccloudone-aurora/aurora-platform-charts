@@ -21,7 +21,7 @@ spec:
             metadata:
               name: kube-bench
               namespace: kube-bench-system
-              labels: 
+              labels:
                 app.kubernetes.io/name: kube-bench
             spec:
               schedule: {{ quote .Values.components.kubebench.cronjob.schedule }}
@@ -71,7 +71,7 @@ spec:
               {{- with .Values.components.kubebench.serviceAccount.annotations }}
                 annotations:
                 {{- toYaml . | nindent 4 }}
-              {{- end }} 
+              {{- end }}
   destination:
     name: {{ .Values.global.cluster }}
     namespace: kube-bench-system

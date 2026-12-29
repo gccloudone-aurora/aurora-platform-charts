@@ -38,7 +38,7 @@ spec:
                     jsonData:
                       httpMethod: POST
                       timeInterval: 30s
-    
+
               {{- if .Values.global.clusterHasLoki }}
               - apiVersion: grafana.integreatly.org/v1beta1
                 kind: GrafanaDatasource

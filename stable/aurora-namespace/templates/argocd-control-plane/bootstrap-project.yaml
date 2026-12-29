@@ -19,7 +19,7 @@ spec:
     - group: "argoproj.io"
       kind: "Application"
 
-  # Which namespaces can use this AppProject 
+  # Which namespaces can use this AppProject
   sourceNamespaces:
     - {{ $.Release.Name }}
 

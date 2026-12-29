@@ -40,7 +40,7 @@ spec:
 
             enableCertManager: {{ .Values.components.awsLoadbalancerController.enableCertManager }}
             serviceMonitor:
-              enabled: {{ .Values.components.awsLoadbalancerController.enableServiceMinitor }} 
+              enabled: {{ .Values.components.awsLoadbalancerController.enableServiceMinitor }}
 
   destination:
     name: {{ .Values.global.cluster }}

@@ -183,7 +183,7 @@ spec:
             secretsNamespaceLabels:
               pod-security.kubernetes.io/enforce: restricted
               pod-security.kubernetes.io/enforce-version: v1.35
-              
+
   destination:
     name: {{ .Values.global.cluster }}
     namespace: cilium-system

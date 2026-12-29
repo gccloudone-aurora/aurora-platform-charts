@@ -23,7 +23,7 @@ spec:
               namespace: kubecost-system
             spec:
               podSelector:
-                matchLabels: 
+                matchLabels:
                   app.kubernetes.io/part-of: finops-agent
               policyTypes:
               - Egress
@@ -41,7 +41,7 @@ spec:
               namespace: kubecost-system
             spec:
               podSelector:
-                matchLabels: 
+                matchLabels:
                   app.kubernetes.io/name: aggregator
               policyTypes:
               - Egress

@@ -52,7 +52,7 @@ spec:
                         - |
                             # FIX 1: Hardcode the PATH. Do NOT use $PATH here.
                             export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-                            
+
                             set -o errexit
                             set -o xtrace
 

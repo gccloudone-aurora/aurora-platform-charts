@@ -21,7 +21,7 @@ spec:
       values: |
         image: {{ default "{}" (include "argoController.image" .) | nindent 10 }}
         imagePullSecrets: {{ toYaml .Values.components.argoController.imagePullSecrets | nindent 10 }}
-        
+
         podSecurityContext:
           runAsNonRoot: true
           runAsUser: 1000

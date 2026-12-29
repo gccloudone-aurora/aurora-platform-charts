@@ -79,7 +79,7 @@ spec:
                         - profile
                         - email
                     {{- end }}
-                    
+
                   deployment:
                     cluster_wide_access: true
                     image_name: {{ include "kiali.instance.image" (dict "instance" . "values" $.Values) | quote }}

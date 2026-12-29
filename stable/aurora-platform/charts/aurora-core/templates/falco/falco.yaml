@@ -26,7 +26,7 @@ spec:
           loader:
             initContainer:
               image: {{ default "{}" (include "falcodriverloader.image" .) | nindent 16 }}
-             
+
         falcosidekick:
           enabled: true
           # see https://github.com/falcosecurity/charts/blob/master/charts/falcosidekick/values.yaml

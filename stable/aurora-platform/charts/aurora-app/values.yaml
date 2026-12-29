@@ -1,12 +1,12 @@
 global:
+  # Override all Helm applications to pull
+  # their helm chart from the following
+  # repository.
+  #
+  # You can override specific charts below
+  # in the components section.
   helm: {}
-    # Override all Helm applications to pull
-    # their helm chart from the following
-    # repository.
-    #
-    # You can override specific charts below
-    # in the components section.
-    # repository: https://myrepo.example.ca
+  #   repository: https://myrepo.example.ca
 
   container:
     # Override all applications to pull
@@ -16,6 +16,7 @@ global:
     # You can override specific charts below
     # in the components section.
     # registry: docker.io
+
     # Use hardened images (e.g. Chainguard, under ssc-spc.gc.ca/) where a component has one. Off by
     # default: they need registry set to a registry that serves them, such as the SSC Artifactory
     # mirror. When false, each component uses its upstream image.

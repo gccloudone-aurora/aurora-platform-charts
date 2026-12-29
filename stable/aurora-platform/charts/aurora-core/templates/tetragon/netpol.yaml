@@ -77,7 +77,7 @@ spec:
                 matchLabels:
                   app.kubernetes.io/name: tetragon
                   app.kubernetes.io/instance: tetragon
-              
+
               policyTypes:
               - Ingress
   destination:

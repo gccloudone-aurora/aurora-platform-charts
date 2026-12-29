@@ -29,7 +29,7 @@ spec:
             controller:
               replicaCount: {{ .Values.components.awsEbsCsiDriver.controller.replicas }}
               resources: {{ toYaml .Values.components.awsEbsCsiDriver.controller.resources | nindent 16 }}
-              
+
               nodeSelector: {{ toYaml .Values.components.awsEbsCsiDriver.controller.nodeSelector | nindent 16 }}
               tolerations:
                 - key: CriticalAddonsOnly
@@ -37,7 +37,7 @@ spec:
                 - effect: NoExecute
                   operator: Exists
                   tolerationSeconds: 300
-              priorityClassName: system-cluster-critical                  
+              priorityClassName: system-cluster-critical
 
               serviceAccount:
                 name: ebs-csi-controller-sa
@@ -53,7 +53,7 @@ spec:
               priorityClassName: system-node-critical
 
               serviceAccount:
-                name: ebs-csi-node-sa                       
+                name: ebs-csi-node-sa
 
             sidecars:
               provisioner:
@@ -74,7 +74,7 @@ spec:
               volumemodifier:
                 image: {{ default "{}" (include "awsEbsCsiDriver.volumemodifier.image" .) | nindent 18 }}
                 resources: {{ toYaml .Values.components.awsEbsCsiDriver.volumemodifier.resources | nindent 18 }}
-            
+
             storageClasses:
               - name: default
                 annotations:

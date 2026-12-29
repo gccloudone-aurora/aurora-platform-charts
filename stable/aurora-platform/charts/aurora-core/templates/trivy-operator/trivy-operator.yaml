@@ -39,7 +39,7 @@ spec:
         - name: HELM_VALUES
           value: |
             global:
-              image: 
+              image:
                 registry: {{ $upstreamGlobalRegistry | quote }}
             podSecurityContext:
               runAsNonRoot: true
@@ -55,13 +55,13 @@ spec:
 
             targetWorkloads: {{ .Values.components.trivy.targetWorkloads }}
             excludeNamespaces: {{ .Values.components.trivy.excludeNamespaces | quote }}
-            
+
             operator: {{ toYaml $operator | nindent 14 }}
 
             trivyOperator: {{ toYaml .Values.components.trivy.trivyOperator | nindent 14 }}
 
             serviceMonitor:
-              enabled: {{ .Values.components.trivy.servicemonitor.enabled }} 
+              enabled: {{ .Values.components.trivy.servicemonitor.enabled }}
 
             nodeCollector:
               registry: {{ $platformRegistry }}
