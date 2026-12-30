@@ -7,9 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: read
+  contents: read
 
 env:
   # renovate: datasource=github-releases depName=mikefarah/yq
@@ -18,7 +16,31 @@ env:
   HELM_DOCS_VERSION: v1.14.2
 
 jobs:
+  preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install yq
+        run: |
+          curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" -o /usr/local/bin/yq
+          chmod +x /usr/local/bin/yq
+
+      - name: Preview supporting chart changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/changes"
+          scripts/bump-supporting-charts.sh preview "$RUNNER_TEMP/changes" >> "$GITHUB_STEP_SUMMARY"
+
   helm-versioning:
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
 
     steps:
@@ -31,84 +53,18 @@ jobs:
           curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" -o /usr/local/bin/yq
           chmod +x /usr/local/bin/yq
 
-      - name: Set mode
-        id: context
-        run: |
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            echo "mode=preview" >> $GITHUB_OUTPUT
-            git fetch origin ${{ github.base_ref }}
-            echo "diff=origin/${{ github.base_ref }} HEAD" >> $GITHUB_OUTPUT
-          else
-            echo "mode=apply" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Run Helm Chart version logic
+      - name: Bump supporting charts
         id: bump
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          MODE="${{ steps.context.outputs.mode }}"
-
-          WATCHED_DIRS=(
-            "stable/argocd-instance"
-            "stable/argocd-operator"
-            "stable/aurora-namespace"
-            "stable/aurora-platform"
-            "stable/aurora-solution"
-            "stable/istio-custom-responses"
-            "stable/istio-ingress-gateway"
-          )
-
-          OUTPUT="### 🚀 Helm Chart Version Preview\n"
-          CHANGED=false
-
-          if [[ "$MODE" == "preview" ]]; then
-            CHANGED_FILES=$(git diff --name-only ${{ steps.context.outputs.diff }})
-          else
-            CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD)
-          fi
-
-          for DIR in "${WATCHED_DIRS[@]}"; do
-            if echo "$CHANGED_FILES" | grep -q "^${DIR}/"; then
-
-              # Skip if Chart.yaml manually edited
-              if echo "$CHANGED_FILES" | grep -q "^${DIR}/Chart.yaml$"; then
-                OUTPUT="$OUTPUT\n- \`$DIR\`: ⏭️ skipped (version was manually changed)"
-                continue
-              fi
-
-              CHART_FILE="${DIR}/Chart.yaml"
-
-              CURRENT_VERSION=$(yq e '.version' "$CHART_FILE")
-              IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VERSION"
-
-              case "$DIR" in
-                stable/argocd-instance)
-                  MINOR=$((MINOR+1))
-                  PATCH=0
-                  ;;
-                *)
-                  PATCH=$((PATCH+1))
-                  ;;
-              esac
-
-              NEW_VERSION="$MAJOR.$MINOR.$PATCH"
-              OUTPUT="$OUTPUT\n- \`$DIR\`: $CURRENT_VERSION → **$NEW_VERSION**"
-
-              if [[ "$MODE" == "apply" ]]; then
-                sed -i "s/^version: .*/version: $NEW_VERSION/" "$CHART_FILE"
-                CHANGED=true
-              fi
-            fi
-          done
-
-          if [ "$OUTPUT" = "### 🚀 Helm Chart Version Preview\n" ]; then
-            OUTPUT="$OUTPUT\n_No chart version changes detected._"
-          fi
-
-          echo "body<<EOF" >> $GITHUB_OUTPUT
-          echo -e "$OUTPUT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-          echo "changed=$CHANGED" >> $GITHUB_OUTPUT
+          git diff --name-only "$BEFORE" HEAD > "$RUNNER_TEMP/changes"
+          scripts/bump-supporting-charts.sh apply "$RUNNER_TEMP/changes" > "$RUNNER_TEMP/preview"
+          {
+            echo 'body<<EOF'
+            cat "$RUNNER_TEMP/preview"
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
 
       - name: Regenerate READMEs for the new versions
         if: github.event_name == 'push' && steps.bump.outputs.changed == 'true'
@@ -117,42 +73,6 @@ jobs:
             | tar -xz -C /usr/local/bin helm-docs
           scripts/run-helm-docs.sh
           scripts/generate-readme.sh
-
-      - name: Comment on PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        env:
-          BODY: ${{ steps.bump.outputs.body }}
-        with:
-          script: |
-            const body = process.env.BODY;
-
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-            });
-
-            const botComment = comments.find(comment =>
-              comment.user.type === 'Bot' &&
-              comment.body.includes('Helm Chart Version Preview')
-            );
-
-            if (botComment) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: botComment.id,
-                body: body
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                body: body
-              });
-            }
 
       - name: Create auto-bump PR
         if: github.event_name == 'push' && steps.bump.outputs.changed == 'true'
