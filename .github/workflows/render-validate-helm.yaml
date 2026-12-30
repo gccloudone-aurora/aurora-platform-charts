@@ -49,6 +49,9 @@ jobs:
         with:
           version: ${{ env.HELM_VERSION }}
 
+      - name: Test platform release checks
+        run: tests/platform-release.sh
+
       - name: Install kubeconform
         run: |
           curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
