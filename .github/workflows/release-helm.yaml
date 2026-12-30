@@ -1,4 +1,4 @@
-name: Release Helm Charts
+name: Release Supporting Helm Charts
 
 on:
   workflow_run:
@@ -15,24 +15,18 @@ permissions:
 env:
   # renovate: datasource=github-releases depName=helm/helm
   HELM_VERSION: v3.22.2
-  # renovate: datasource=github-releases depName=mikefarah/yq
-  YQ_VERSION: v4.55.1
 
 jobs:
   release:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-
-      - name: Install yq
-        run: |
-          curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" -o /usr/local/bin/yq
-          chmod +x /usr/local/bin/yq
 
       - name: Install Helm
         uses: azure/setup-helm@v5
@@ -48,10 +42,23 @@ jobs:
         run: |
           helm repo add istio https://blob.istio.io/istio-release/charts
 
+      - name: Package only unpublished supporting chart versions
+        id: packages
+        run: |
+          mkdir .cr-release-packages
+          for chart in stable/*/; do
+            [[ $chart == stable/aurora-platform/ ]] && continue
+            version=$(awk '/^version:/ {print $2}' "$chart/Chart.yaml")
+            git show-ref --verify --quiet "refs/tags/$(basename "$chart")-$version" && continue
+            helm package "$chart" --dependency-update --destination .cr-release-packages
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          done
+
       - name: Run Helm Chart Releaser
+        if: steps.packages.outputs.ready == 'true'
         uses: helm/chart-releaser-action@v1.7.0
         with:
-          charts_dir: stable
+          skip_packaging: true
           skip_existing: true
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
