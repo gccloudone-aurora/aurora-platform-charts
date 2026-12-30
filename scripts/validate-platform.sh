@@ -9,7 +9,7 @@ chart=stable/aurora-platform
 helm package "$chart" --destination "$out" "${@:2}"
 archives=("$out"/aurora-platform-*.tgz)
 [[ ${#archives[@]} == 1 ]] || { echo "Use a clean output directory" >&2; exit 1; }
-sha256sum "${archives[0]}" > "$out/SHA256SUMS"
+(cd "$out" && sha256sum aurora-platform-*.tgz > SHA256SUMS)
 
 for fixture in config/config.yaml config/tests/*.yaml; do
   values=(--values config/config.yaml)

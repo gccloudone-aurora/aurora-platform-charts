@@ -1,0 +1,158 @@
+name: Release aurora-platform
+run-name: ${{ inputs.stage }} ${{ inputs.candidate }} from ${{ inputs.source }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [candidate, promote]
+        required: true
+        description: Publish an RC or promote a tested RC
+      source:
+        required: true
+        description: Full reviewed commit SHA on main or a release/* branch
+      candidate:
+        required: true
+        description: Candidate version (X.Y.Z-rc.N)
+      tested_digest:
+        description: SHA-256 of the candidate that passed mgmt-dev (promotion only)
+      evidence:
+        description: Link to the passing mgmt-dev PR comment (promotion only)
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=github-releases depName=helm/helm
+  HELM_VERSION: v3.22.2
+  # renovate: datasource=github-releases depName=yannh/kubeconform
+  KUBECONFORM_VERSION: v0.8.0
+  SOURCE: ${{ inputs.source }}
+  RC: ${{ inputs.candidate }}
+  STAGE: ${{ inputs.stage }}
+  DIGEST: ${{ inputs.tested_digest }}
+  EVIDENCE: ${{ inputs.evidence }}
+
+jobs:
+  prepare:
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: azure/setup-helm@v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Install kubeconform
+        run: |
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+      - name: Validate the selected source with the release tooling from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $SOURCE =~ ^[0-9a-f]{40}$ ]]
+          git branch -r --contains "$SOURCE" | grep -E '^  origin/(main$|release/)'
+          mkdir source
+          git archive "$SOURCE" stable/aurora-platform CHANGELOG.md | tar -x -C source
+          scripts/check-platform-release.py "$RC" source
+          cp -r config source/
+          version=$RC
+          if [[ $STAGE == promote ]]; then
+            version=${RC%-rc.*}
+            [[ $DIGEST =~ ^[0-9a-f]{64}$ ]]
+            [[ $EVIDENCE =~ ^https://github\.com/$GITHUB_REPOSITORY/pull/[0-9]+#issuecomment-([0-9]+)$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/issues/comments/${BASH_REMATCH[1]}" > comment.json
+            jq -e --arg url "$EVIDENCE" '.html_url == $url' comment.json
+            jq -r .body comment.json | tr -d '\r' | grep -Fx "mgmt-dev PASS $RC $SOURCE $DIGEST"
+          fi
+          (cd source && ../scripts/validate-platform.sh ../validation --version "$version")
+          if [[ $STAGE == promote ]]; then
+            git show "origin/gh-pages:candidates/aurora-platform-$RC.tgz" > tested.tgz
+            git show "origin/gh-pages:candidates/$RC.source" | grep -Fx "$SOURCE"
+            echo "$DIGEST  tested.tgz" | sha256sum --check
+            scripts/check-platform-release.py "$RC" source tested.tgz validation/*.tgz
+            echo "mgmt-dev passed for $RC ($DIGEST) — [review evidence]($EVIDENCE)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Source: $SOURCE" >> "$GITHUB_STEP_SUMMARY"
+          cat validation/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.stage }}-${{ inputs.candidate }}-${{ inputs.source }}
+          path: validation/
+          if-no-files-found: error
+
+  candidate:
+    needs: prepare
+    if: inputs.stage == 'candidate'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: azure/setup-helm@v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-${{ inputs.candidate }}-${{ inputs.source }}
+          path: validation
+      - name: Add the candidate to the separate Helm index
+        run: |
+          mkdir -p candidates
+          test ! -e "candidates/aurora-platform-$RC.tgz"
+          (cd validation && sha256sum --check SHA256SUMS)
+          cp validation/*.tgz candidates/
+          echo "$SOURCE" > "candidates/$RC.source"
+          helm repo index candidates
+          git config user.name chart-releaser
+          git config user.email chart-releaser@users.noreply.github.com
+          git add candidates
+          git commit -m "chore(platform): publish $RC from $SOURCE"
+          git push origin HEAD:gh-pages
+
+  promote:
+    concurrency: platform-stable-publication
+    needs: prepare
+    if: inputs.stage == 'promote'
+    environment: platform-production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: promote-${{ inputs.candidate }}-${{ inputs.source }}
+          path: validation
+      - uses: azure/setup-helm@v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Recheck tags after approval and stage only the verified package
+        run: |
+          git fetch --tags origin
+          mkdir source
+          git archive "$SOURCE" stable/aurora-platform CHANGELOG.md | tar -x -C source
+          scripts/check-platform-release.py "$RC" source
+          mkdir .cr-release-packages
+          (cd validation && sha256sum --check SHA256SUMS)
+          cp validation/*.tgz .cr-release-packages/
+          git config user.name chart-releaser
+          git config user.email chart-releaser@users.noreply.github.com
+          git checkout --detach "$SOURCE"
+      - uses: helm/chart-releaser-action@v1.7.0
+        with:
+          skip_packaging: true
+        env:
+          CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
