@@ -30,6 +30,19 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check platform release PR version and notes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          chart=stable/aurora-platform/Chart.yaml
+          previous=$(git show "$BASE_SHA:$chart" | awk '/^version:/ {print $2}')
+          version=$(awk '/^version:/ {print $2}' "$chart")
+          if [[ "$previous" != "$version" ]]; then
+            scripts/check-platform-release.py "$version-rc.1" .
+          fi
 
       - name: Install Helm
         uses: azure/setup-helm@v5
