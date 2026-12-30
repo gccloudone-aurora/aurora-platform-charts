@@ -74,18 +74,15 @@ published charts.
 
 ### 4. Render and validate before deployment
 
-Use Helm to lint and render the chart with the same namespace and values pattern used by CI:
+Run the same packaging, lint, render and kubeconform checks as CI from the repository root.
+Use the Helm and kubeconform versions in the [validation workflow](./.github/workflows/render-validate-helm.yaml).
 
 ```bash
-helm lint stable/aurora-platform --values config/config.yaml
-helm template aurora stable/aurora-platform \
-  --namespace platform-management-system \
-  --values config/config.yaml \
-  --include-crds > rendered.yaml
+scripts/validate-platform.sh
 ```
 
-Validate the rendered manifest with `kubeconform` before applying it. The repository's CI workflow
-uses this render-and-validate step for pull requests and pushes to `main`.
+The script prints the temporary directory containing the chart, checksum and rendered
+manifests for the combined, core with app, and core with management configurations.
 
 ### 5. Deploy with Helm or Argo CD
 
@@ -106,12 +103,13 @@ component-specific values.
 
 ## Release and promotion workflow
 
-Chart changes follow a single release unit:
+Follow the [Helm testing and release guide](./docs/helm-testing-and-release.md)
+for local checks, version selection, rollout and recovery.
 
-1. Bump the parent chart version.
-2. Test the new chart immediately on MGMT (DEV).
-3. After the DEV test succeeds, plan and trigger the rollout to all clusters.
-4. Argo CD automated sync runs from 07:00 to 09:00 on Tuesdays and Thursdays.
+1. Test the pre-release on `mgmt-dev` via the `mgmt-dev` or `prod` jumpbox.
+2. After publication, optionally retest the stable chart on `mgmt-dev`.
+3. Roll out that stable version to the remaining clusters through `mgmt-prod`
+   via the `prod` jumpbox. Confirm the active Argo CD sync windows before rollout.
 
 The `aurora-platform` subcharts are intentionally coupled to the parent chart. They are included
 and released with the parent rather than bumped independently. This keeps the platform versioning
@@ -128,7 +126,7 @@ Renovate is configured in [`renovate.json`](./renovate.json) to update the depen
 - GitHub Actions used by repository workflows.
 - Known upstream registries are mapped explicitly for public images so Renovate resolves chart and image updates against the correct source registry.
 
-Renovate intentionally does not manage this repository's own chart `version` fields because chart version bumps are handled by the existing `Bump Helm Chart Versions` workflow. It also skips branch-like image tags such as `main` and `master`.
+Renovate intentionally does not manage this repository's own chart `version` fields because release PRs set the platform version and the `Bump Helm Chart Versions` workflow handles watched supporting charts. It also skips branch-like image tags such as `main` and `master`.
 
 Renovate runs from the `Renovate` GitHub Actions workflow because the hosted Renovate app is not installed for this organization. The workflow requires a repository secret named `RENOVATE_TOKEN`; use a token that can create branches and pull requests, and include workflow write access so Renovate can update GitHub Actions files. Public registries do not need auth (ex docker usr/PAT). If a chart pulls images from an internal registry, that registry must be configured explicitly.
 
