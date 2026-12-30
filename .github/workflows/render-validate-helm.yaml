@@ -9,6 +9,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   # renovate: datasource=github-releases depName=helm/helm
   HELM_VERSION: v3.22.2
@@ -25,6 +28,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install Helm
         uses: azure/setup-helm@v5
@@ -52,21 +57,11 @@ jobs:
             exit 1
           fi
 
-      - name: Render Helm template
-        run: |
-          helm template aurora stable/aurora-platform \
-            --namespace platform-management-system \
-            --values config/config.yaml \
-            --include-crds > rendered.yaml
+      - name: Lint, package, render and validate platform configurations
+        run: scripts/validate-platform.sh validation
 
-      - name: Validate rendered YAML with kubeconform
-        run: |
-          kubeconform -strict -summary \
-                      -schema-location default \
-                      -schema-location https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/argoproj.io/application_v1alpha1.json rendered.yaml
-
-      - name: Upload rendered.yaml as artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: rendered-template
-          path: rendered.yaml
+          name: aurora-platform-${{ github.sha }}
+          path: validation/
+          if-no-files-found: error
