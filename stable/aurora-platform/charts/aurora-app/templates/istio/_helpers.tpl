@@ -66,6 +66,17 @@ The image section for istiod proxy.
 {{- define "istiod.proxy.image" -}}
 {{- include "istio.image" (dict "image" .Values.components.istio.istiod.proxy.image "root" .) }}
 {{- end }}
+{{/*
+The image section for the istio-init container (global.proxy_init). Sidecar injection takes its
+image name from global.proxy_init.image (upstream default proxyv2), not global.proxy.image, so
+follow the proxy image name; otherwise hardened pulls {hub}/proxyv2, which does not exist.
+*/}}
+{{- define "istiod.proxyInit.image" -}}
+{{- $proxy := include "aurora.image" (dict "image" .Values.components.istio.istiod.proxy.image "root" .) | fromJson -}}
+{{- if $proxy.name }}
+image: {{ $proxy.name | quote }}
+{{- end }}
+{{- end }}
 
 {{/*
 The image section for istio-cni.

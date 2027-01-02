@@ -46,6 +46,8 @@ spec:
             {{- default "{}" (include "istiod.proxy.image" .) | nindent 12 }}
             resources: {{ toYaml .Values.components.istio.istiod.proxy.resources | nindent 14 }}
             holdApplicationUntilProxyStarts: true
+          proxy_init:
+            {{- default "{}" (include "istiod.proxyInit.image" .) | nindent 12 }}
 
         {{ if .Values.components.istio.istiod.oauth2.enabled -}}
         meshConfig:
